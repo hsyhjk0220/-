@@ -6,8 +6,11 @@
    - casesAsOf    : 실적 기준일 문구 (비우면 안 보임)
    - cases        : 실적 목록. 한 항목이 1건이며, 건수는 자동으로 셉니다.
                     date '연도.월', title 제목, note 짧은 설명
+   - adminPasswordHash : 관리자 모드 비밀번호(암호화된 값). 홈페이지의 관리자 모드 →
+                    「비밀번호 변경」에서 바꿉니다. 직접 고치지 마세요.
    ================================================================ */
 window.SITE_DATA = {
+  "adminPasswordHash": "a5080256f8f4970b0a8dc82495f608f10dd83d083725031ff0a775ec31f3eb3c",
   "bookingEmail": "hjh8887@daum.net",
   "downloads": {
     "appraisal": "",

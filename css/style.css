@@ -661,5 +661,9 @@ button[type="submit"]:disabled { opacity: .7; cursor: progress; }
 .c-del:disabled { opacity: .4; }
 .c-del svg { width: 16px; height: 16px; }
 .admin-bar { position: fixed; left: 50%; top: calc(var(--header-h) + 10px); transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.18); white-space: nowrap; }
+.admin-bar button + button { margin-left: -4px; }
 .admin-bar button { padding: 6px 12px; border-radius: 999px; background: #fff; color: #B4524A; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .is-admin .stat { border-style: dashed; border-color: var(--rose); }
+#pwTokenRow[hidden] { display: none; }
+@media (max-width: 479px) { .admin-bar { font-size: 11.5px; gap: 6px; padding-left: 10px; } .ab-hint { display: none; } }
+.ab-hint { font-style: normal; }

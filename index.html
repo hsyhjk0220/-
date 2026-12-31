@@ -637,8 +637,24 @@
   </form>
 </dialog>
 
+<dialog class="modal modal-sm" id="pwChange" aria-labelledby="pwTitle">
+  <form class="modal-inner" id="pwChangeForm">
+    <button class="modal-x" type="button" data-close aria-label="닫기"><svg><use href="#i-close"/></svg></button>
+    <p class="m-cat">관리자 모드</p>
+    <h3 id="pwTitle">비밀번호 변경</h3>
+    <label class="al-field"><span>현재 비밀번호</span><input type="password" name="cur" autocomplete="off" required></label>
+    <label class="al-field"><span>새 비밀번호 (4자 이상)</span><input type="password" name="nw" autocomplete="new-password" required></label>
+    <label class="al-field"><span>새 비밀번호 확인</span><input type="password" name="nw2" autocomplete="new-password" required></label>
+    <label class="al-field" id="pwTokenRow"><span>GitHub 접근 토큰 (처음 한 번)</span><input type="password" name="token" placeholder="github_pat_…" autocomplete="off"></label>
+    <p class="case-err" id="pwErr" role="alert"></p>
+    <button type="submit" class="btn btn-navy btn-block">변경하기</button>
+    <p class="case-help" style="margin-top:12px">바꾼 비밀번호는 저장소에 암호화된 값으로만 저장되고, 홈페이지에는 보통 1~2분 뒤 반영됩니다.</p>
+  </form>
+</dialog>
+
 <div class="admin-bar" id="adminBar" hidden>
-  <span>관리자 모드 · 실적 칸을 눌러 추가·삭제</span>
+  <span>관리자 모드<em class="ab-hint"> · 실적 칸을 눌러 추가·삭제</em></span>
+  <button type="button" id="adminPw">비밀번호 변경</button>
   <button type="button" id="adminExit">나가기</button>
 </div>
 
