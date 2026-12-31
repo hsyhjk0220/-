@@ -172,7 +172,7 @@
         <h2 class="sec-title">한 건의 평가에도<br>설명할 수 있는 근거를</h2>
         <p class="sec-desc">국보감정평가법인은 2015년에 문을 열어, 금융·보상·정비·소송 등 분야별 전담 체계를 갖추고 전문적인 감정평가 업무를 수행하고 있습니다.</p>
         <p class="sec-desc">평가서는 결론보다 근거가 먼저 읽히도록 씁니다. 비교 사례, 적용 기준, 조정 사유를 의뢰인이 이해할 수 있는 언어로 명확하게 설명합니다.</p>
-        <!-- 실적 목록과 건수는 js/cases.js 에서 관리합니다 -->
+        <!-- 실적 목록과 건수는 admin.html(관리자 페이지)에서 관리합니다 -->
         <div class="stats" id="stats">
           <button type="button" class="stat" data-cases="renewal"><span class="stat-l">보상·정비 평가</span><span class="stat-n"><b data-stat="renewal">00</b><small>건</small></span><span class="stat-more">실적 보기 <svg><use href="#i-arrow"/></svg></span></button>
           <button type="button" class="stat" data-cases="finance"><span class="stat-l">금융·기업 평가</span><span class="stat-n"><b data-stat="finance">00</b><small>건</small></span><span class="stat-more">실적 보기 <svg><use href="#i-arrow"/></svg></span></button>
@@ -490,7 +490,7 @@
       <div id="mineList"></div>
     </div>
 
-    <!-- 의뢰서 다운로드: 파일 경로는 js/main.js 맨 위 DOWNLOAD_FILES 에서 정합니다 -->
+    <!-- 의뢰서 다운로드: 파일은 admin.html(관리자 페이지)에서 연결합니다 -->
     <div class="dl-grid">
       <div class="dl-card">
         <span class="dl-ico"><svg><use href="#i-doc"/></svg></span>
@@ -632,20 +632,6 @@
     <p class="m-cat">법인소개 · 주요 실적</p>
     <h3 id="cTitle"></h3>
     <ul class="case-list" id="cList"></ul>
-    <form class="case-add" id="cAdd" hidden>
-      <p class="case-add-t">실적 추가 <small>관리자 모드</small></p>
-      <div class="case-add-row">
-        <label><span>시기</span><input type="month" name="date" required></label>
-        <label class="grow"><span>제목</span><input type="text" name="title" maxlength="80" placeholder="예: 고양시 ○○지구 공익사업 토지보상 평가" required></label>
-      </div>
-      <label><span>설명 (선택)</span><input type="text" name="note" maxlength="120" placeholder="예: 토지 32필지 · 지장물"></label>
-      <div class="case-add-btns">
-        <button type="submit" class="btn btn-navy">추가하기</button>
-        <button type="button" class="btn btn-line" id="cExport">cases.js 내려받기</button>
-        <button type="button" class="btn btn-line" id="cReset">추가한 내용 되돌리기</button>
-      </div>
-      <p class="case-add-help">여기서 추가한 내용은 <b>지금 이 브라우저에만</b> 저장됩니다. 방문자에게 보이게 하려면 「cases.js 내려받기」로 받은 파일로 홈페이지의 <code>js/cases.js</code>를 바꿔 올려 주세요.</p>
-    </form>
     <p class="m-note">실적은 공개 가능한 건만 적고, 의뢰인 이름은 동의받은 곳만 표시합니다.</p>
   </div>
 </dialog>
@@ -671,7 +657,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/cases.js"></script>
+<script src="js/site-data.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

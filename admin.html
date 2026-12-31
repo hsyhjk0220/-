@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>관리자 · 국보감정평가법인</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+
+<header class="a-head">
+  <div class="a-wrap a-head-in">
+    <a class="a-brand" href="index.html"><img src="assets/logo.svg" alt="" width="40" height="28"><span>국보감정평가법인 <b>관리자</b></span></a>
+    <span class="a-status" id="conn">연결 안 됨</span>
+  </div>
+</header>
+
+<main class="a-wrap">
+
+  <!-- 1. 연결 -->
+  <section class="a-card" id="secConn">
+    <div class="a-card-h">
+      <h2><span class="a-num">1</span>GitHub 연결</h2>
+      <p>저장한 내용이 홈페이지 저장소(GitHub)에 바로 반영되도록 연결합니다. 처음 한 번만 하면 됩니다.</p>
+    </div>
+    <form id="connForm" class="a-grid">
+      <label><span>저장소 주인</span><input name="owner" required autocomplete="off"></label>
+      <label><span>저장소 이름</span><input name="repo" required autocomplete="off"></label>
+      <label><span>브랜치</span><input name="branch" required autocomplete="off"></label>
+      <label class="a-full"><span>접근 토큰 <em>(비밀번호처럼 다른 사람에게 알려 주지 마세요)</em></span><input name="token" type="password" required autocomplete="off" placeholder="github_pat_…"></label>
+      <label class="a-check a-full"><input type="checkbox" name="remember"> 이 컴퓨터에서 연결 정보 기억하기 (개인 컴퓨터에서만)</label>
+      <div class="a-full a-btns">
+        <button class="btn btn-navy" type="submit">연결하고 불러오기</button>
+        <button class="btn btn-line" type="button" id="disconnect" hidden>연결 끊기</button>
+      </div>
+    </form>
+    <details class="a-help">
+      <summary>접근 토큰 만드는 방법</summary>
+      <ol>
+        <li>GitHub에 로그인한 뒤 오른쪽 위 프로필 사진 → <b>Settings</b></li>
+        <li>왼쪽 맨 아래 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b></li>
+        <li>Token name: 아무 이름(예: 홈페이지 관리자) · Expiration: 원하는 기간</li>
+        <li><b>Repository access</b>: <b>Only select repositories</b> → 이 홈페이지 저장소 선택</li>
+        <li><b>Permissions</b> → Repository permissions → <b>Contents</b>: <b>Read and write</b></li>
+        <li>맨 아래 <b>Generate token</b> → 나온 <code>github_pat_…</code> 값을 복사해 위 칸에 붙여 넣기</li>
+      </ol>
+      <p>토큰은 이 브라우저와 GitHub 사이에서만 쓰이고 다른 곳으로 보내지지 않습니다. 토큰이 새어 나갔다면 같은 화면에서 바로 삭제(Revoke)하세요.</p>
+    </details>
+    <p class="a-msg" id="connMsg" role="status"></p>
+  </section>
+
+  <!-- 2. 실적 -->
+  <section class="a-card">
+    <div class="a-card-h">
+      <h2><span class="a-num">2</span>법인소개 실적</h2>
+      <p>실적을 추가하면 홈페이지의 건수가 자동으로 올라갑니다. 의뢰인 이름은 동의받은 경우에만 적어 주세요.</p>
+    </div>
+    <div class="a-tabs" role="tablist" id="caseTabs">
+      <button type="button" role="tab" data-k="renewal" aria-selected="true">보상·정비 평가 <b data-n="renewal">0</b></button>
+      <button type="button" role="tab" data-k="finance">금융·기업 평가 <b data-n="finance">0</b></button>
+      <button type="button" role="tab" data-k="legal">소송·세무 평가 <b data-n="legal">0</b></button>
+    </div>
+    <ul class="a-list" id="caseList"></ul>
+    <form class="a-add" id="caseForm">
+      <p class="a-add-t" id="caseFormT">실적 추가</p>
+      <div class="a-grid">
+        <label><span>시기</span><input type="month" name="date" required></label>
+        <label class="a-wide"><span>제목</span><input name="title" maxlength="80" required placeholder="예: 고양시 ○○지구 공익사업 토지보상 평가"></label>
+        <label class="a-full"><span>설명 (선택)</span><input name="note" maxlength="120" placeholder="예: 토지 32필지 · 지장물"></label>
+      </div>
+      <div class="a-btns">
+        <button class="btn btn-navy" type="submit" id="caseSubmit">추가하기</button>
+        <button class="btn btn-line" type="button" id="caseCancel" hidden>수정 취소</button>
+      </div>
+    </form>
+    <label class="a-asof"><span>기준일 문구 (선택)</span><input id="asOf" maxlength="30" placeholder="예: 2026년 12월 기준"></label>
+  </section>
+
+  <!-- 3. 의뢰서 -->
+  <section class="a-card">
+    <div class="a-card-h">
+      <h2><span class="a-num">3</span>의뢰서 파일</h2>
+      <p>파일(hwp·pdf·docx 등)을 고르면 저장소의 <code>downloads</code> 폴더에 올라가고, 홈페이지의 다운로드 버튼에 연결됩니다.</p>
+    </div>
+    <div class="a-files">
+      <div class="a-file" data-dl="appraisal">
+        <b>감정평가의뢰서</b>
+        <p class="a-file-now" data-now></p>
+        <div class="a-btns">
+          <label class="btn btn-navy a-upload">파일 올리기<input type="file" data-up hidden></label>
+          <button class="btn btn-line" type="button" data-clear>연결 해제</button>
+        </div>
+      </div>
+      <div class="a-file" data-dl="desk">
+        <b>탁상감정의뢰서</b>
+        <p class="a-file-now" data-now></p>
+        <div class="a-btns">
+          <label class="btn btn-navy a-upload">파일 올리기<input type="file" data-up hidden></label>
+          <button class="btn btn-line" type="button" data-clear>연결 해제</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 상담 이메일 -->
+  <section class="a-card">
+    <div class="a-card-h">
+      <h2><span class="a-num">4</span>상담 신청 받는 이메일</h2>
+      <p>홈페이지에서 상담 신청서가 제출되면 이 주소로 내용이 전송됩니다. 주소를 바꾸면 새 주소로 확인 메일(Activate Form)이 한 번 가니, 그 메일의 버튼을 눌러 주세요.</p>
+    </div>
+    <label class="a-email"><span>이메일</span><input type="email" id="bookingEmail" placeholder="예: hjh8887@daum.net"></label>
+  </section>
+
+</main>
+
+<div class="a-save" id="saveBar">
+  <div class="a-wrap a-save-in">
+    <p id="saveMsg">바뀐 내용이 없습니다.</p>
+    <div class="a-btns">
+      <button class="btn btn-line" type="button" id="exportBtn">파일로 내려받기</button>
+      <button class="btn btn-rose" type="button" id="saveBtn" disabled>홈페이지에 저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/site-data.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

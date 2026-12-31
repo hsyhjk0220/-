@@ -632,23 +632,7 @@ button[type="submit"]:disabled { opacity: .7; cursor: progress; }
 .c-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .c-body b { font-size: 15px; font-weight: 600; line-height: 1.5; word-break: keep-all; }
 .c-body small { font-size: 13px; color: var(--muted); }
-.c-del { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); }
-.c-del:hover { background: var(--rose-50); color: #B4524A; }
-.c-del svg { width: 16px; height: 16px; }
 .case-list .c-empty { display: block; padding: 28px 4px; text-align: center; font-size: 14px; color: var(--muted); }
-.case-add { margin-top: 20px; padding: 18px; border-radius: 14px; background: var(--soft); display: grid; gap: 12px; }
-.case-add-t { margin: 0; font-weight: 700; font-size: 15px; }
-.case-add-t small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--rose-50); color: #B4524A; font-size: 11px; }
-.case-add label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-.case-add input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 15px; color: var(--ink); }
-.case-add-row { display: grid; gap: 12px; }
-@media (min-width: 640px) { .case-add-row { grid-template-columns: 170px 1fr; } }
-.case-add-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (max-width: 479px) { .case-add-btns .btn { flex: 1 1 100%; } }
-.case-add-help { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
-.case-add-help code { font-family: var(--mono); font-size: 12px; }
-.admin-tag { position: fixed; left: 12px; top: 84px; z-index: 70; padding: 6px 12px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.15); }
-.case-add[hidden] { display: none; }
 
 /* 하단 로고: 원래 색 그대로, 밝은 바탕 위에 */
 .logo-tile { display: inline-grid; place-items: center; padding: 8px 10px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
