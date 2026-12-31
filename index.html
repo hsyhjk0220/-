@@ -6,7 +6,7 @@
   <title>국보감정평가법인 | 담보·보상·정비·소송 감정평가</title>
   <meta name="description" content="국보감정평가법인 — 담보·기업·보상·정비·소송·세무 감정평가와 예상 수수료 안내, 감정평가사 상담 신청.">
   <meta name="theme-color" content="#1B2D5C">
-  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -49,7 +49,7 @@
 <header class="site-header" id="top">
   <div class="container header-inner">
     <a class="brand" href="#home" aria-label="국보감정평가법인 처음으로">
-      <img src="assets/logo-mark.svg" alt="" width="40" height="40">
+      <img src="assets/logo.svg" alt="" width="51" height="36">
       <span class="brand-text"><strong>국보감정평가법인</strong><small>KUKBO APPRAISAL</small></span>
     </a>
     <nav class="gnb" aria-label="주요 메뉴">
@@ -118,9 +118,9 @@
 <!-- ============ 2. 연락처 띠 ============ -->
 <section class="contact-band" aria-label="빠른 연락처">
   <div class="container band-grid">
-    <a class="band-item" href="tel:01052604999">
+    <a class="band-item" href="tel:01044792901">
       <svg><use href="#i-mobile"/></svg>
-      <span><small>감정평가사 직통 상담</small><b class="mono">010-5260-4999</b></span>
+      <span><small>감정평가사 직통 상담</small><b class="mono">010-4479-2901</b></span>
     </a>
     <a class="band-item" href="tel:0263711100">
       <svg><use href="#i-phone"/></svg>
@@ -402,8 +402,16 @@
         <!-- 2단계 -->
         <fieldset class="b-step" data-step="2">
           <legend class="visually-hidden">2단계: 희망 날짜와 시간</legend>
-          <p class="q">3. 희망 날짜 <small>(평일 기준, 앞으로 5일)</small></p>
-          <div class="date-row" id="dateRow"></div>
+          <p class="q">3. 희망 날짜 <small>(지난 날짜와 오늘은 고를 수 없습니다)</small></p>
+          <div class="cal" id="cal">
+            <div class="cal-head">
+              <button type="button" class="cal-nav" id="calPrev" aria-label="이전 달"><svg><use href="#i-left"/></svg></button>
+              <b id="calTitle" aria-live="polite"></b>
+              <button type="button" class="cal-nav" id="calNext" aria-label="다음 달"><svg><use href="#i-right"/></svg></button>
+            </div>
+            <div class="cal-week" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+            <div class="cal-grid" id="dateRow"></div>
+          </div>
           <p class="q">4. 희망 시간</p>
           <div class="time-row" id="timeRow">
             <button type="button" data-t="10:00">10:00</button>
@@ -450,7 +458,7 @@
             <a class="btn btn-navy" id="doneMail" href="#">이메일로 접수 내용 보내기</a>
             <button type="button" class="btn btn-line" id="doneNew">새로 신청하기</button>
           </div>
-          <p class="disclaimer">상담 내용은 정식 감정평가 결과가 아닙니다. 급하신 경우 직통 010-5260-4999로 전화 주세요.</p>
+          <p class="disclaimer">상담 내용은 정식 감정평가 결과가 아닙니다. 급하신 경우 직통 010-4479-2901로 전화 주세요.</p>
         </div>
       </form>
     </div>
@@ -479,7 +487,7 @@
           <button class="copy-btn" data-copy="서울특별시 은평구 진관3로 32 파크앤타워 B동 1009호" aria-label="주소 복사"><svg><use href="#i-copy"/></svg><span>복사</span></button>
         </div>
         <div class="loc-split">
-          <a class="loc-row" href="tel:01052604999"><svg class="ico"><use href="#i-mobile"/></svg><div><small>직통 상담</small><b class="mono">010-5260-4999</b></div></a>
+          <a class="loc-row" href="tel:01044792901"><svg class="ico"><use href="#i-mobile"/></svg><div><small>직통 상담</small><b class="mono">010-4479-2901</b></div></a>
           <a class="loc-row" href="tel:0263711100"><svg class="ico"><use href="#i-phone"/></svg><div><small>대표전화</small><b class="mono">02-6371-1100</b></div></a>
         </div>
         <div class="loc-split">
@@ -551,11 +559,11 @@
     <div class="foot-top">
       <div class="foot-brand">
         <a class="brand light" href="#home">
-          <img src="assets/logo-mark-light.svg" alt="" width="40" height="40">
+          <img src="assets/logo-light.svg" alt="" width="51" height="36">
           <span class="brand-text"><strong>국보감정평가법인</strong><small>KUKBO APPRAISAL</small></span>
         </a>
         <p>서울특별시 은평구 진관3로 32, 파크앤타워 B동 1009호</p>
-        <p class="mono">T 02-6371-1100 · M 010-5260-4999 · F 02-6371-1101</p>
+        <p class="mono">T 02-6371-1100 · M 010-4479-2901 · F 02-6371-1101</p>
         <p class="mono">hjh8887@daum.net</p>
       </div>
       <nav class="foot-nav" aria-label="하단 메뉴">
@@ -575,7 +583,7 @@
 
 <!-- 모바일 하단 고정 버튼 -->
 <div class="mobile-bar">
-  <a href="tel:01052604999" class="mb-call"><svg><use href="#i-phone"/></svg> 전화 상담</a>
+  <a href="tel:01044792901" class="mb-call"><svg><use href="#i-phone"/></svg> 전화 상담</a>
   <a href="#booking" class="mb-book">평가 상담 신청</a>
 </div>
 

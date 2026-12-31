@@ -366,20 +366,39 @@
   const state = { purpose: '', method: '', date: '', dateLabel: '', time: '', fee: null };
   let step = 1;
 
-  // 날짜: 내일부터 평일 5일
-  const days = [];
+  // 날짜: 달력(한 달 전체). 오늘과 지난 날짜는 막고, 이번 달부터 석 달 뒤까지 넘겨 볼 수 있음
   const d0 = new Date();
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
-  for (let d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1); days.length < 5; d.setDate(d.getDate() + 1)) {
-    if (d.getDay() !== 0 && d.getDay() !== 6) days.push(new Date(d));
-  }
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  $('#dateRow').innerHTML = days.map(d => `<button type="button" data-d="${ymd(d)}" data-label="${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})"><small>${WD[d.getDay()]}</small><b>${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}</b></button>`).join('');
+  const firstBookable = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1);
+  const calMin = new Date(firstBookable.getFullYear(), firstBookable.getMonth(), 1);
+  const calMax = new Date(calMin.getFullYear(), calMin.getMonth() + 3, 1);
+  let calMonth = new Date(calMin);
+  function renderCal() {
+    const y = calMonth.getFullYear(), m = calMonth.getMonth();
+    $('#calTitle').textContent = `${y}년 ${m + 1}월`;
+    $('#calPrev').disabled = calMonth <= calMin;
+    $('#calNext').disabled = calMonth >= calMax;
+    const lead = new Date(y, m, 1).getDay();
+    const last = new Date(y, m + 1, 0).getDate();
+    let html = '<span class="cal-blank"></span>'.repeat(lead);
+    for (let day = 1; day <= last; day++) {
+      const d = new Date(y, m, day);
+      const key = ymd(d);
+      const wd = d.getDay();
+      const cls = [wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', key === state.date ? 'is-active' : '', key === ymd(d0) ? 'today' : ''].join(' ').trim();
+      html += `<button type="button" class="${cls}" data-d="${key}" data-label="${m + 1}월 ${day}일 (${WD[wd]})" aria-label="${m + 1}월 ${day}일 ${WD[wd]}요일"${d < firstBookable ? ' disabled' : ''}>${day}</button>`;
+    }
+    $('#dateRow').innerHTML = html;
+  }
+  $('#calPrev').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCal(); });
+  $('#calNext').addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCal(); });
+  renderCal();
   form.needBy.min = ymd(d0);
 
   function pick(container, attr, key, labelKey) {
     $(container).addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
       $$(container + ' button').forEach(x => x.classList.toggle('is-active', x === b));
       state[key] = b.dataset[attr];
       if (labelKey) state[labelKey] = b.dataset.label;
@@ -466,7 +485,7 @@
     $$('.is-active', form).forEach(b => { if (b.matches('button')) b.classList.remove('is-active'); });
     $$('.invalid', form).forEach(x => x.classList.remove('invalid'));
     $$('.err', form).forEach(x => (x.hidden = true));
-    summary(); goStep(1);
+    calMonth = new Date(calMin); renderCal(); summary(); goStep(1);
   }
   $('#doneNew').addEventListener('click', resetBooking);
 
