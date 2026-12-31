@@ -16,16 +16,6 @@ const DOWNLOAD_FILES = {
    신청자가 직접 메일을 보내는 버튼만 보입니다. */
 const BOOKING_EMAIL = 'hjh8887@daum.net';
 
-/* ===== 법인소개 실적 건수 =====
-   숫자만 바꾸면 홈페이지에 바로 반영됩니다. (따옴표 없이 숫자만, 예: renewal: 128)
-   null 로 두면 "00건"으로 보입니다. asOf 는 기준일 문구입니다(비우면 안 보임). */
-const STATS = {
-  renewal: null, // 보상·정비 평가
-  finance: null, // 금융·기업 평가
-  legal: null,   // 소송·세무 평가
-  asOf: '',      // 예: '2026년 12월 기준'
-};
-
 (() => {
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
@@ -637,26 +627,99 @@ const STATS = {
   $$('#booking .seg button').forEach(b => b.addEventListener('click', () => setBookingTab(b.dataset.btab)));
   updateCount();
 
-  /* ---------------- 법인소개 실적 ---------------- */
-  $$('[data-stat]').forEach(el => {
-    const v = STATS[el.dataset.stat];
-    const dd = el.parentElement;
-    if (typeof v !== 'number' || !isFinite(v)) { el.textContent = '00'; return; }
-    el.textContent = '0';
-    const run = () => {
-      if (reduceMotion) { el.textContent = v.toLocaleString('ko-KR'); return; }
-      const t0 = performance.now();
-      const step = now => {
-        const p = Math.min(1, (now - t0) / 1200);
-        el.textContent = Math.round(v * (1 - Math.pow(1 - p, 3))).toLocaleString('ko-KR');
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+  /* ---------------- 법인소개 실적 (js/cases.js) ---------------- */
+  const CASE_KEYS = { renewal: '보상·정비 평가', finance: '금융·기업 평가', legal: '소송·세무 평가' };
+  const CASE_DRAFT = 'kukbo-cases-draft';
+  const isAdmin = /(^#|[?&])admin\b/.test(location.hash + location.search);
+  const baseCases = typeof CASES === 'object' && CASES ? CASES : {};
+  const cleanCases = src => Object.fromEntries(Object.keys(CASE_KEYS).map(k => [k, (Array.isArray(src[k]) ? src[k] : []).filter(c => c && c.title).map(c => ({ date: String(c.date || ''), title: String(c.title), note: String(c.note || '') }))]));
+  let cases = cleanCases(baseCases);
+  if (isAdmin) { try { const d = JSON.parse(localStorage.getItem(CASE_DRAFT)); if (d) cases = cleanCases(d); } catch (_) {} }
+  const saveDraft = () => { try { localStorage.setItem(CASE_DRAFT, JSON.stringify(cases)); } catch (_) {} };
+  const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtCount = n => (n ? n.toLocaleString('ko-KR') : '00');
+
+  function countUp(el, v) {
+    if (!v || reduceMotion) { el.textContent = fmtCount(v); return; }
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / 1200);
+      el.textContent = Math.round(v * (1 - Math.pow(1 - p, 3))).toLocaleString('ko-KR');
+      if (p < 1) requestAnimationFrame(step);
     };
-    const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); run(); } }, { threshold: 0.4 });
-    ob.observe(dd);
+    requestAnimationFrame(step);
+  }
+  const statEls = $$('[data-stat]');
+  statEls.forEach(el => { el.textContent = cases[el.dataset.stat].length ? '0' : '00'; });
+  const statOb = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    statOb.disconnect();
+    statEls.forEach(el => countUp(el, cases[el.dataset.stat].length));
+  }, { threshold: 0.4 });
+  statOb.observe($('#stats'));
+  const refreshCounts = () => statEls.forEach(el => { el.textContent = fmtCount(cases[el.dataset.stat].length); });
+  if (typeof CASES_AS_OF === 'string' && CASES_AS_OF.trim()) $('#statsAsOf').textContent = CASES_AS_OF.trim() + ' · ';
+
+  const cModal = $('#caseModal'), cAdd = $('#cAdd');
+  let cKey = 'renewal';
+  cAdd.hidden = !isAdmin;
+  function renderCases() {
+    const list = cases[cKey].map((c, i) => ({ ...c, i })).sort((a, b) => b.date.localeCompare(a.date));
+    $('#cTitle').innerHTML = `${CASE_KEYS[cKey]} <span class="c-count">${list.length}건</span>`;
+    $('#cList').innerHTML = list.length
+      ? list.map(c => `<li><span class="c-date mono">${escH(c.date)}</span><div class="c-body"><b>${escH(c.title)}</b>${c.note ? `<small>${escH(c.note)}</small>` : ''}</div>${isAdmin ? `<button type="button" class="c-del" data-del="${c.i}" aria-label="삭제"><svg><use href="#i-close"/></svg></button>` : ''}</li>`).join('')
+      : `<li class="c-empty">${isAdmin ? '아래에서 첫 실적을 추가해 보세요.' : '실적을 정리하고 있습니다. 자세한 내용은 전화로 문의해 주세요.'}</li>`;
+  }
+  $('#stats').addEventListener('click', e => {
+    const b = e.target.closest('[data-cases]'); if (!b) return;
+    cKey = b.dataset.cases; renderCases();
+    if (typeof cModal.showModal === 'function') cModal.showModal(); else cModal.setAttribute('open', '');
   });
-  if (STATS.asOf) $('#statsAsOf').textContent = STATS.asOf + ' · ';
+  cModal.addEventListener('click', e => {
+    if (e.target === cModal || e.target.closest('[data-close]')) { cModal.close ? cModal.close() : cModal.removeAttribute('open'); return; }
+    const d = e.target.closest('[data-del]');
+    if (d && confirm('이 실적을 삭제할까요?')) { cases[cKey].splice(+d.dataset.del, 1); saveDraft(); renderCases(); refreshCounts(); }
+  });
+  cAdd.addEventListener('submit', e => {
+    e.preventDefault();
+    const date = cAdd.date.value.replace('-', '.'), title = cAdd.title.value.trim(), note = cAdd.note.value.trim();
+    if (!date || !title) return;
+    cases[cKey].push({ date, title, note }); saveDraft(); renderCases(); refreshCounts();
+    cAdd.title.value = ''; cAdd.note.value = ''; cAdd.title.focus();
+    toast(`${CASE_KEYS[cKey]} ${cases[cKey].length}건`);
+  });
+  $('#cReset').addEventListener('click', () => {
+    if (!confirm('이 브라우저에서 추가·삭제한 내용을 모두 되돌리고 cases.js 원래 내용으로 돌아갈까요?')) return;
+    try { localStorage.removeItem(CASE_DRAFT); } catch (_) {}
+    cases = cleanCases(baseCases); renderCases(); refreshCounts();
+  });
+  $('#cExport').addEventListener('click', () => {
+    const line = c => `    { date: ${JSON.stringify(c.date)}, title: ${JSON.stringify(c.title)}, note: ${JSON.stringify(c.note)} },`;
+    const block = k => `  // ${CASE_KEYS[k]}\n  ${k}: [\n${[...cases[k]].sort((a, b) => b.date.localeCompare(a.date)).map(line).join('\n')}${cases[k].length ? '\n' : ''}  ],`;
+    const asOf = typeof CASES_AS_OF === 'string' ? CASES_AS_OF : '';
+    const txt = `/* ================================================================
+   법인소개 실적 목록
+   - 한 줄이 실적 1건입니다. 줄을 추가하면 홈페이지의 건수가 자동으로 올라갑니다.
+   - date: '연도.월'  title: 한 줄 제목  note: 짧은 설명(없으면 '')
+   - 의뢰인 이름은 동의받은 경우에만 적어 주세요.
+   - 직접 고치기 어렵다면: 홈페이지 주소 끝에 #admin 을 붙여 열고(예: .../index.html#admin)
+     건수 칸을 눌러 실적을 추가한 뒤 「cases.js 내려받기」로 받은 파일로 이 파일을 바꾸면 됩니다.
+   ================================================================ */
+const CASES_AS_OF = ${JSON.stringify(asOf)}; // 기준일 문구. 예: '2026년 12월 기준' (비우면 안 보임)
+
+const CASES = {
+${Object.keys(CASE_KEYS).map(block).join('\n')}
+};
+`;
+    const url = URL.createObjectURL(new Blob([txt], { type: 'text/javascript;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'cases.js'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  if (isAdmin) {
+    const tag = document.createElement('div'); tag.className = 'admin-tag'; tag.textContent = '관리자 모드 · 실적 칸을 눌러 추가';
+    document.body.appendChild(tag);
+  }
+  addEventListener('hashchange', () => { if (/admin/.test(location.hash) !== isAdmin) location.reload(); });
 
   /* ---------------- 의뢰서 다운로드 ---------------- */
   $$('[data-download]').forEach(a => {
