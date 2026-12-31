@@ -10,7 +10,7 @@ const DOWNLOAD_FILES = {
 
 /* ===== 법인소개 실적 건수 =====
    숫자만 바꾸면 홈페이지에 바로 반영됩니다. (따옴표 없이 숫자만, 예: renewal: 128)
-   null 로 두면 "집계 중"으로 보입니다. asOf 는 기준일 문구입니다(비우면 안 보임). */
+   null 로 두면 "00건"으로 보입니다. asOf 는 기준일 문구입니다(비우면 안 보임). */
 const STATS = {
   renewal: null, // 보상·정비 평가
   finance: null, // 금융·기업 평가
@@ -600,7 +600,7 @@ const STATS = {
   $$('[data-stat]').forEach(el => {
     const v = STATS[el.dataset.stat];
     const dd = el.parentElement;
-    if (typeof v !== 'number' || !isFinite(v)) { dd.classList.add('is-pending'); return; }
+    if (typeof v !== 'number' || !isFinite(v)) { el.textContent = '00'; return; }
     el.textContent = '0';
     const run = () => {
       if (reduceMotion) { el.textContent = v.toLocaleString('ko-KR'); return; }

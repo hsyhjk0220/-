@@ -612,5 +612,3 @@ a.loc-row:hover b { color: var(--point); }
 }
 
 .stats dd b { font-weight: 600; }
-.stats dd.is-pending b { font-family: var(--sans); font-size: 15px; color: var(--muted); font-weight: 600; }
-.stats dd.is-pending small { display: none; }
