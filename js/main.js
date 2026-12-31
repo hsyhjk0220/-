@@ -8,6 +8,14 @@ const DOWNLOAD_FILES = {
   desk: '',      // 탁상감정의뢰서
 };
 
+/* ===== 상담 신청 이메일 받기 =====
+   상담 신청서가 제출되면 아래 주소로 내용이 자동 전송됩니다 (무료 서비스 FormSubmit 이용).
+   ※ 처음 한 번은 FormSubmit 이 이 메일로 "Activate Form" 확인 메일을 보냅니다.
+     그 메일의 버튼을 눌러야 그 다음 신청부터 메일이 도착합니다. (스팸함도 확인)
+   받는 사람을 바꾸려면 BOOKING_EMAIL 만 바꾸면 됩니다. 비우면 자동 전송 없이
+   신청자가 직접 메일을 보내는 버튼만 보입니다. */
+const BOOKING_EMAIL = 'hjh8887@daum.net';
+
 /* ===== 법인소개 실적 건수 =====
    숫자만 바꾸면 홈페이지에 바로 반영됩니다. (따옴표 없이 숫자만, 예: renewal: 128)
    null 로 두면 "00건"으로 보입니다. asOf 는 기준일 문구입니다(비우면 안 보임). */
@@ -509,9 +517,10 @@ const STATS = {
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (_) { return []; } };
   const save = list => { try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (_) {} };
 
-  form.addEventListener('submit', e => {
+  let sending = false;
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!validate(3)) return;
+    if (sending || !validate(3)) return;
     const now = new Date();
     const no = `KB-${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
     const rec = {
@@ -535,7 +544,39 @@ const STATS = {
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('#doneTable').innerHTML = rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('');
     const body = `[상담 신청] ${no}\n\n` + rows.map(([a, b]) => `${a}: ${b}`).join('\n');
-    $('#doneMail').href = `mailto:hjh8887@daum.net?subject=${encodeURIComponent('[상담 신청] ' + no + ' ' + rec.name)}&body=${encodeURIComponent(body)}`;
+    const subject = `[상담 신청] ${no} ${rec.name}`;
+    $('#doneMail').href = `mailto:${BOOKING_EMAIL || 'hjh8887@daum.net'}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    // 담당자 이메일로 자동 전송
+    let sent = false;
+    if (BOOKING_EMAIL && !form._honey.value) {
+      const btn = form.querySelector('button[type="submit"]');
+      const label = btn.innerHTML;
+      sending = true; btn.disabled = true; btn.textContent = '보내는 중…';
+      try {
+        const data = { _subject: subject, _template: 'table', _captcha: 'false', 신청번호: no };
+        rows.forEach(([a, b]) => { data[a] = b; });
+        if (rec.email) data._replyto = rec.email;
+        const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 15000);
+        const res = await fetch(`https://formsubmit.co/ajax/${BOOKING_EMAIL.trim()}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data), signal: ctrl.signal,
+        });
+        clearTimeout(tm);
+        const j = await res.json().catch(() => ({}));
+        sent = res.ok && String(j.success) !== 'false';
+      } catch (_) { sent = false; }
+      sending = false; btn.disabled = false; btn.innerHTML = label;
+    }
+    rec.sent = sent;
+    list[0] = rec; save(list);
+    const done = $('[data-step="4"]');
+    done.classList.toggle('is-sent', sent);
+    $('#doneMsg').textContent = sent
+      ? '담당 감정평가사에게 신청 내용이 전달되었습니다. 확인 후 남겨 주신 연락처로 연락드리겠습니다.'
+      : '자동 전송이 되지 않았습니다. 아래 「이메일로 접수 내용 보내기」를 눌러 보내 주시거나 전화 주세요.';
+    $('#doneMail').textContent = sent ? '접수 내용 메일로 한 번 더 보내기' : '이메일로 접수 내용 보내기';
+    $('#doneMail').className = sent ? 'btn btn-line' : 'btn btn-navy';
     goStep(4);
   });
 
