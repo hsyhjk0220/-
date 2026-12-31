@@ -1,4 +1,13 @@
 /* 국보감정평가법인 — 화면 동작 */
+/* ===== 의뢰서 파일 =====
+   파일을 downloads 폴더에 넣고 아래 따옴표 안에 경로를 적으면 다운로드 버튼이 바로 동작합니다.
+   예) appraisal: 'downloads/감정평가의뢰서.hwp'
+   비워 두면 버튼을 눌렀을 때 "준비 중" 안내가 나옵니다. */
+const DOWNLOAD_FILES = {
+  appraisal: '', // 감정평가의뢰서
+  desk: '',      // 탁상감정의뢰서
+};
+
 (() => {
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
@@ -576,6 +585,21 @@
   }
   $$('#booking .seg button').forEach(b => b.addEventListener('click', () => setBookingTab(b.dataset.btab)));
   updateCount();
+
+  /* ---------------- 의뢰서 다운로드 ---------------- */
+  $$('[data-download]').forEach(a => {
+    const file = (DOWNLOAD_FILES[a.dataset.download] || '').trim();
+    if (file) {
+      a.href = encodeURI(file);
+      a.setAttribute('download', file.split('/').pop());
+    } else {
+      a.classList.add('is-pending');
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        toast('의뢰서 파일을 준비 중입니다. 이메일이나 전화로 요청해 주세요.');
+      });
+    }
+  });
 
   /* ---------------- 6. 복사 버튼 ---------------- */
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {

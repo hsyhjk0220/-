@@ -29,11 +29,20 @@
 - **공휴일 목록**: 상담 희망 날짜에서 주말과 공휴일은 고를 수 없습니다. 공휴일은 `js/main.js`의 `HOLIDAYS`에 2027~2028년치가 들어 있으니, 임시공휴일이 생기거나 해가 바뀌면 날짜를 더해 주세요.
 - **개인정보 동의 문구**: 상담 신청 3단계의 문구(수집 항목·보유 기간)를 법인의 개인정보 처리방침에 맞게 고쳐 주세요.
 
+## 의뢰서 다운로드
+
+상담 신청 아래에 감정평가의뢰서·탁상감정의뢰서 다운로드 칸이 있습니다. 파일을 `downloads/` 폴더에 넣고
+`js/main.js` 맨 위 `DOWNLOAD_FILES`에 경로를 적으면 바로 내려받을 수 있습니다 (자세한 방법: `downloads/README.md`).
+비워 두면 "준비 중" 안내가 나옵니다.
+
 ## 이미지
 
-`assets/img/` 의 그림은 `tools/make_images.py` 로 코드로 그린 일러스트입니다.
+- **첫 화면 4장** (`hero-*.jpg`): `tools/3d/`에서 3D로 만든 가상의 도시를 렌더링한 이미지입니다 (실제 장소·사진 아님).
+  1 도심 업무지구(낮) · 2 업무지구 야경(해질녘) · 3 재개발 현장과 아파트 단지 · 4 도심 대로
+- **법인소개 지적도**: `tools/make_images.py`로 그린 일러스트입니다.
+
 실제 사진으로 바꿀 때는 같은 파일 이름으로 덮어쓰면 됩니다 (PC용 1920×1080, 휴대폰용 `-sm` 960×540, 주인공은 오른쪽·가운데).
 
 ```bash
-python3 tools/make_images.py && node tools/render_images.js
+cd tools/3d && npm install && DPR=2 node render.js finance dusk renewal avenue && python3 finish.py
 ```

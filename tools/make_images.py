@@ -1,4 +1,4 @@
-"""국보감정평가법인 홈페이지용 이미지 생성기.
+"""국보감정평가법인 홈페이지용 이미지 생성기 (법인소개 지적도).
 
 코드로 그린 장면(SVG)을 만들고, render_images.js 가 이것을 JPG 로 굽는다.
     python3 tools/make_images.py && node tools/render_images.js
@@ -475,5 +475,6 @@ def parcels():
 
 
 if __name__ == "__main__":
-    city(); desk(); renewal(); blueprint(); parcels()
+    # 첫 화면 4장은 tools/3d 의 3D 렌더로 바뀌었고, 여기서는 법인소개 지적도만 만든다.
+    parcels()
     print("svg written to", OUT)

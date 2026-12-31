@@ -122,10 +122,10 @@ svg { width: 20px; height: 20px; flex: none; }
 .hero-img img { width: 100%; height: 100%; object-fit: cover; object-position: 65% center; }
 .hero-shade {
   background:
-    linear-gradient(180deg, rgba(13,24,52,0) 55%, rgba(13,24,52,.55) 100%),
-    linear-gradient(90deg, rgba(13,24,52,.92) 0%, rgba(13,24,52,.78) 45%, rgba(13,24,52,.45) 100%);
+    linear-gradient(180deg, rgba(13,24,52,.15) 0%, rgba(13,24,52,0) 30%, rgba(13,24,52,0) 60%, rgba(13,24,52,.6) 100%),
+    linear-gradient(90deg, rgba(13,24,52,.86) 0%, rgba(13,24,52,.62) 42%, rgba(13,24,52,.18) 78%, rgba(13,24,52,.08) 100%);
 }
-@media (max-width: 767px) { .hero-shade { background: linear-gradient(180deg, rgba(13,24,52,.55), rgba(13,24,52,.88) 55%, rgba(13,24,52,.95)); } }
+@media (max-width: 767px) { .hero-shade { background: linear-gradient(180deg, rgba(13,24,52,.35), rgba(13,24,52,.72) 45%, rgba(13,24,52,.92)); } }
 .hero-inner { position: relative; z-index: 1; min-height: 540px; padding-top: 48px; padding-bottom: 28px; display: flex; flex-direction: column; justify-content: flex-end; }
 @media (min-width: 640px) { .hero-inner { min-height: 600px; padding-top: 64px; } }
 @media (min-width: 1024px) { .hero-inner { min-height: 640px; padding-top: 80px; padding-bottom: 32px; justify-content: center; } }
@@ -589,3 +589,24 @@ a.loc-row:hover b { color: var(--point); }
 .f-group .privacy b { display: block; color: var(--ink-2); font-size: 12.5px; }
 .f-group .agree { margin-top: 12px; }
 .about-top.no-people { margin-bottom: 0; }
+
+/* ---------- 의뢰서 다운로드 ---------- */
+.dl-grid { display: grid; gap: 16px; margin-top: 32px; }
+@media (min-width: 768px) { .dl-grid { grid-template-columns: 1fr 1fr; gap: 24px; } }
+.dl-card { display: flex; align-items: center; gap: 16px; padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); }
+@media (min-width: 1024px) { .dl-card { padding: 28px 32px; } }
+.dl-ico { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--point-100); color: var(--navy); }
+.dl-card:nth-child(2) .dl-ico { background: var(--rose-50); color: #B4524A; }
+.dl-ico svg { width: 24px; height: 24px; }
+.dl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dl-text b { font-family: var(--serif); font-size: 18px; letter-spacing: -.02em; }
+.dl-text small { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.dl-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px 0 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--navy); transition: all .2s; }
+.dl-btn svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--navy); color: #fff; }
+.dl-btn:hover { border-color: var(--navy); box-shadow: 0 4px 14px rgba(15,28,63,.12); }
+.dl-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+@media (max-width: 479px) {
+  .dl-card { flex-wrap: wrap; padding: 20px; }
+  .dl-btn { width: 100%; justify-content: center; padding: 0 16px; }
+  .dl-btn svg { width: 26px; height: 26px; padding: 5px; }
+}
