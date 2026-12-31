@@ -1,0 +1,6 @@
+{
+  "name": "kukbo-hero-renders",
+  "private": true,
+  "description": "첫 화면 3D 렌더 이미지 생성",
+  "dependencies": { "three": "0.170.0" }
+}
