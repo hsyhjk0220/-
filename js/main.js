@@ -6,10 +6,11 @@ const BOOKING_EMAIL = typeof SITE.bookingEmail === 'string' ? SITE.bookingEmail.
 
 /* ===== 관리자 모드 =====
    하단 「관리자 모드」 버튼 → 비밀번호 입력 → 실적 칸에서 추가·삭제.
-   ※ 이 비밀번호는 화면을 가리는 용도입니다(페이지 소스에서 보일 수 있음).
-     실제 저장은 GitHub 접근 토큰이 있어야만 되므로, 토큰이 진짜 열쇠입니다.
+   비밀번호는 암호화된 값(site-data.js 의 adminPasswordHash)만 저장되며,
+   관리자 모드의 「비밀번호 변경」에서 언제든 바꿀 수 있습니다. 처음 비밀번호는 안내받은 값입니다.
+   실제 저장은 GitHub 접근 토큰이 있어야만 됩니다.
    REPO: 실적이 저장될 GitHub 저장소 */
-const ADMIN_PASSWORD = '1012';
+const DEFAULT_ADMIN_HASH = 'a5080256f8f4970b0a8dc82495f608f10dd83d083725031ff0a775ec31f3eb3c';
 const REPO = { owner: 'hsyhjk0220', repo: '-', branch: 'main', path: 'js/site-data.js' };
 
 (() => {
@@ -668,7 +669,40 @@ const REPO = { owner: 'hsyhjk0220', repo: '-', branch: 'main', path: 'js/site-da
   }
   const ghErr = e => ({ 401: '토큰이 올바르지 않거나 만료되었습니다.', 403: '이 토큰에는 저장 권한이 없습니다 (Contents: Read and write 필요).', 404: '저장소를 찾을 수 없거나 토큰이 이 저장소에 접근할 수 없습니다.', 409: '그 사이 내용이 바뀌었습니다. 다시 시도해 주세요.' }[e.status] || '저장하지 못했습니다. 인터넷 연결을 확인해 주세요.');
   // 저장소의 최신 site-data.js 를 받아 change(data) 로 고친 뒤 저장
-  async function saveCases(change) {
+  // 비밀번호 암호화(SHA-256). 보안 연결이 아니어서 crypto.subtle 이 없을 때를 위한 대체 구현 포함
+  function sha256js(str) {
+    const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const bytes = [...new TextEncoder().encode(str)], len = bytes.length * 8;
+    bytes.push(0x80); while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i = 7; i >= 0; i--) bytes.push(i > 3 ? 0 : (len >>> (i * 8)) & 0xff);
+    const h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], w = new Array(64);
+    const r = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < bytes.length; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = (bytes[o + i * 4] << 24) | (bytes[o + i * 4 + 1] << 16) | (bytes[o + i * 4 + 2] << 8) | bytes[o + i * 4 + 3];
+      for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      [a, b, c, d, e, f, g, hh].forEach((v, i) => { h[i] = (h[i] + v) | 0; });
+    }
+    return h.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  async function hashPw(pw) {
+    const str = 'kukbo-admin:' + pw;
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_) {}
+    return sha256js(str);
+  }
+  let adminHash = (typeof SITE.adminPasswordHash === 'string' && /^[0-9a-f]{64}$/.test(SITE.adminPasswordHash)) ? SITE.adminPasswordHash : DEFAULT_ADMIN_HASH;
+
+  async function saveCases(change, message = '관리자 모드: 실적 수정') {
     const conn = getConn(); if (!conn) throw Object.assign(new Error('no conn'), { status: 401 });
     const f = await gh(conn, 'GET');
     const text = b64d(f.content), at = text.indexOf('window.SITE_DATA');
@@ -677,7 +711,7 @@ const REPO = { owner: 'hsyhjk0220', repo: '-', branch: 'main', path: 'js/site-da
     Object.keys(CASE_KEYS).forEach(k => { if (!Array.isArray(data.cases[k])) data.cases[k] = []; });
     change(data);
     Object.keys(CASE_KEYS).forEach(k => data.cases[k].sort((a, b) => String(b.date).localeCompare(String(a.date))));
-    await gh(conn, 'PUT', { message: '관리자 모드: 실적 수정', content: b64e(`${head}window.SITE_DATA = ${JSON.stringify(data, null, 2)};\n`), sha: f.sha, branch: conn.branch });
+    await gh(conn, 'PUT', { message, content: b64e(`${head}window.SITE_DATA = ${JSON.stringify(data, null, 2)};\n`), sha: f.sha, branch: conn.branch });
     Object.keys(CASE_KEYS).forEach(k => { cases[k] = data.cases[k].filter(c => c && c.title).map(c => ({ date: String(c.date || ''), title: String(c.title), note: String(c.note || '') })); });
   }
   async function pullLatest() {
@@ -685,6 +719,7 @@ const REPO = { owner: 'hsyhjk0220', repo: '-', branch: 'main', path: 'js/site-da
     try {
       const f = await gh(conn, 'GET'); const text = b64d(f.content), at = text.indexOf('window.SITE_DATA');
       const data = JSON.parse(text.slice(text.indexOf('{', at), text.lastIndexOf('}') + 1));
+      if (/^[0-9a-f]{64}$/.test(data.adminPasswordHash || '')) adminHash = data.adminPasswordHash;
       Object.keys(CASE_KEYS).forEach(k => { cases[k] = (Array.isArray((data.cases || {})[k]) ? data.cases[k] : []).filter(c => c && c.title).map(c => ({ date: String(c.date || ''), title: String(c.title), note: String(c.note || '') })); });
       refreshCounts(); if (cModal.open) renderCases();
     } catch (_) {}
@@ -762,9 +797,9 @@ const REPO = { owner: 'hsyhjk0220', repo: '-', branch: 'main', path: 'js/site-da
     setTimeout(() => loginForm.pw.focus(), 50);
   });
   login.addEventListener('click', e => { if (e.target === login || e.target.closest('[data-close]')) login.close ? login.close() : login.removeAttribute('open'); });
-  loginForm.addEventListener('submit', e => {
+  loginForm.addEventListener('submit', async e => {
     e.preventDefault();
-    if (loginForm.pw.value === ADMIN_PASSWORD) {
+    if (await hashPw(loginForm.pw.value) === adminHash) {
       login.close ? login.close() : login.removeAttribute('open');
       setAdmin(true); toast('관리자 모드입니다. 실적 칸을 눌러 추가·삭제하세요');
       $('#stats').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
@@ -773,6 +808,38 @@ const REPO = { owner: 'hsyhjk0220', repo: '-', branch: 'main', path: 'js/site-da
     }
   });
   $('#adminExit').addEventListener('click', () => { setAdmin(false); toast('관리자 모드를 나왔습니다'); });
+
+  // 비밀번호 변경
+  const pwDlg = $('#pwChange'), pwForm = $('#pwChangeForm');
+  $('#adminPw').addEventListener('click', () => {
+    pwForm.reset(); $('#pwErr').textContent = '';
+    $('#pwTokenRow').hidden = !!getConn();
+    if (typeof pwDlg.showModal === 'function') pwDlg.showModal(); else pwDlg.setAttribute('open', '');
+    setTimeout(() => pwForm.cur.focus(), 50);
+  });
+  pwDlg.addEventListener('click', e => { if (e.target === pwDlg || e.target.closest('[data-close]')) pwDlg.close ? pwDlg.close() : pwDlg.removeAttribute('open'); });
+  pwForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#pwErr'), f = pwForm, nw = f.nw.value;
+    if (await hashPw(f.cur.value) !== adminHash) { err.textContent = '현재 비밀번호가 맞지 않습니다.'; f.cur.select(); return; }
+    if (nw.length < 4) { err.textContent = '새 비밀번호는 4자 이상으로 해 주세요.'; f.nw.focus(); return; }
+    if (nw !== f.nw2.value) { err.textContent = '새 비밀번호 확인이 일치하지 않습니다.'; f.nw2.select(); return; }
+    if (!getConn()) {
+      const token = f.token.value.trim();
+      if (!token) { err.textContent = '처음 한 번 GitHub 접근 토큰이 필요합니다.'; f.token.focus(); return; }
+      try { await gh({ ...REPO, token }, 'GET'); localStorage.setItem(CONN_KEY, JSON.stringify({ owner: REPO.owner, repo: REPO.repo, branch: REPO.branch, token })); }
+      catch (x) { err.textContent = ghErr(x); return; }
+    }
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = '저장 중…'; err.textContent = '';
+    try {
+      const h = await hashPw(nw);
+      await saveCases(data => { data.adminPasswordHash = h; }, '관리자 모드: 비밀번호 변경');
+      adminHash = h;
+      pwDlg.close ? pwDlg.close() : pwDlg.removeAttribute('open');
+      toast('비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 들어오세요');
+    } catch (x) { err.textContent = ghErr(x); }
+    btn.disabled = false; btn.textContent = '변경하기';
+  });
   setAdmin(admin);
 
   /* ---------------- 의뢰서 다운로드 ---------------- */

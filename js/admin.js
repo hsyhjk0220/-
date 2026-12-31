@@ -22,6 +22,7 @@
     src = src && typeof src === 'object' ? src : {};
     const cases = src.cases || {};
     return {
+      ...src, // adminPasswordHash 등 이 화면에서 다루지 않는 값은 그대로 유지
       bookingEmail: typeof src.bookingEmail === 'string' ? src.bookingEmail : '',
       downloads: { appraisal: (src.downloads || {}).appraisal || '', desk: (src.downloads || {}).desk || '' },
       casesAsOf: typeof src.casesAsOf === 'string' ? src.casesAsOf : '',
