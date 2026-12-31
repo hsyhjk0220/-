@@ -637,3 +637,29 @@ button[type="submit"]:disabled { opacity: .7; cursor: progress; }
 /* 하단 로고: 원래 색 그대로, 밝은 바탕 위에 */
 .logo-tile { display: inline-grid; place-items: center; padding: 8px 10px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .logo-tile img { height: 34px; }
+
+/* ---------- 관리자 모드 ---------- */
+.foot-admin { margin-left: 10px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: transparent; color: rgba(255,255,255,.7); font: inherit; font-size: 12px; cursor: pointer; }
+.foot-admin:hover { color: #fff; border-color: rgba(255,255,255,.6); }
+.modal-sm { width: min(400px, calc(100% - 24px)); }
+.al-field { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.al-field input, .case-box input { min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
+.al-field input:focus, .case-box input:focus { outline: 2px solid var(--point-300); border-color: var(--point); }
+.btn-block { width: 100%; justify-content: center; }
+.case-err { min-height: 1.2em; margin: 4px 0 10px; font-size: 13px; color: #b4524a; }
+.case-err:empty { min-height: 0; margin: 0; }
+.case-admin[hidden], .case-box[hidden], .admin-bar[hidden] { display: none !important; }
+.case-box { margin-top: 20px; padding: 18px; border-radius: 14px; background: var(--soft); display: grid; gap: 12px; }
+.case-box-t { margin: 0; font-weight: 700; font-size: 15px; }
+.case-box-t small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--rose-50); color: #B4524A; font-size: 11px; }
+.case-box label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.case-box .btn:disabled { opacity: .7; cursor: progress; }
+.case-help { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.case-help a { color: var(--point); text-decoration: underline; }
+.c-del { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; color: var(--muted); }
+.c-del:hover { background: var(--rose-50); color: #B4524A; }
+.c-del:disabled { opacity: .4; }
+.c-del svg { width: 16px; height: 16px; }
+.admin-bar { position: fixed; left: 50%; top: calc(var(--header-h) + 10px); transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.18); white-space: nowrap; }
+.admin-bar button { padding: 6px 12px; border-radius: 999px; background: #fff; color: #B4524A; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.is-admin .stat { border-style: dashed; border-color: var(--rose); }

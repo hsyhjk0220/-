@@ -4,6 +4,14 @@ const SITE = window.SITE_DATA || {};
 const DOWNLOAD_FILES = SITE.downloads || {};
 const BOOKING_EMAIL = typeof SITE.bookingEmail === 'string' ? SITE.bookingEmail.trim() : '';
 
+/* ===== 관리자 모드 =====
+   하단 「관리자 모드」 버튼 → 비밀번호 입력 → 실적 칸에서 추가·삭제.
+   ※ 이 비밀번호는 화면을 가리는 용도입니다(페이지 소스에서 보일 수 있음).
+     실제 저장은 GitHub 접근 토큰이 있어야만 되므로, 토큰이 진짜 열쇠입니다.
+   REPO: 실적이 저장될 GitHub 저장소 */
+const ADMIN_PASSWORD = '1012';
+const REPO = { owner: 'hsyhjk0220', repo: '-', branch: 'main', path: 'js/site-data.js' };
+
 (() => {
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
@@ -615,7 +623,7 @@ const BOOKING_EMAIL = typeof SITE.bookingEmail === 'string' ? SITE.bookingEmail.
   $$('#booking .seg button').forEach(b => b.addEventListener('click', () => setBookingTab(b.dataset.btab)));
   updateCount();
 
-  /* ---------------- 법인소개 실적 (js/cases.js) ---------------- */
+  /* ---------------- 법인소개 실적 (js/site-data.js) ---------------- */
   const CASE_KEYS = { renewal: '보상·정비 평가', finance: '금융·기업 평가', legal: '소송·세무 평가' };
   let cases = (src => Object.fromEntries(Object.keys(CASE_KEYS).map(k => [k, (Array.isArray(src[k]) ? src[k] : []).filter(c => c && c.title).map(c => ({ date: String(c.date || ''), title: String(c.title), note: String(c.note || '') }))])))(SITE.cases || {});
   const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -643,21 +651,129 @@ const BOOKING_EMAIL = typeof SITE.bookingEmail === 'string' ? SITE.bookingEmail.
 
   const cModal = $('#caseModal');
   let cKey = 'renewal';
+  const refreshCounts = () => statEls.forEach(el => { el.textContent = fmtCount(cases[el.dataset.stat].length); });
+
+  /* ----- 관리자 모드 ----- */
+  const ADMIN_KEY = 'kukbo-admin-on', CONN_KEY = 'kukbo-admin-conn';
+  let admin = sessionStorage.getItem(ADMIN_KEY) === '1';
+  const getConn = () => { try { const c = JSON.parse(localStorage.getItem(CONN_KEY)); return c && c.token ? { ...REPO, ...c } : null; } catch (_) { return null; } };
+  const b64e = t => { const by = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < by.length; i += 0x8000) s += String.fromCharCode(...by.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64d = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  async function gh(conn, method, body) {
+    const url = `https://api.github.com/repos/${encodeURIComponent(conn.owner)}/${encodeURIComponent(conn.repo)}/contents/${REPO.path}` + (method === 'GET' ? `?ref=${encodeURIComponent(conn.branch)}` : '');
+    const res = await fetch(url, { method, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${conn.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(j.message || res.status); e.status = res.status; throw e; }
+    return j;
+  }
+  const ghErr = e => ({ 401: '토큰이 올바르지 않거나 만료되었습니다.', 403: '이 토큰에는 저장 권한이 없습니다 (Contents: Read and write 필요).', 404: '저장소를 찾을 수 없거나 토큰이 이 저장소에 접근할 수 없습니다.', 409: '그 사이 내용이 바뀌었습니다. 다시 시도해 주세요.' }[e.status] || '저장하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+  // 저장소의 최신 site-data.js 를 받아 change(data) 로 고친 뒤 저장
+  async function saveCases(change) {
+    const conn = getConn(); if (!conn) throw Object.assign(new Error('no conn'), { status: 401 });
+    const f = await gh(conn, 'GET');
+    const text = b64d(f.content), at = text.indexOf('window.SITE_DATA');
+    const head = text.slice(0, at), data = JSON.parse(text.slice(text.indexOf('{', at), text.lastIndexOf('}') + 1));
+    data.cases = data.cases || {};
+    Object.keys(CASE_KEYS).forEach(k => { if (!Array.isArray(data.cases[k])) data.cases[k] = []; });
+    change(data);
+    Object.keys(CASE_KEYS).forEach(k => data.cases[k].sort((a, b) => String(b.date).localeCompare(String(a.date))));
+    await gh(conn, 'PUT', { message: '관리자 모드: 실적 수정', content: b64e(`${head}window.SITE_DATA = ${JSON.stringify(data, null, 2)};\n`), sha: f.sha, branch: conn.branch });
+    Object.keys(CASE_KEYS).forEach(k => { cases[k] = data.cases[k].filter(c => c && c.title).map(c => ({ date: String(c.date || ''), title: String(c.title), note: String(c.note || '') })); });
+  }
+  async function pullLatest() {
+    const conn = getConn(); if (!conn) return;
+    try {
+      const f = await gh(conn, 'GET'); const text = b64d(f.content), at = text.indexOf('window.SITE_DATA');
+      const data = JSON.parse(text.slice(text.indexOf('{', at), text.lastIndexOf('}') + 1));
+      Object.keys(CASE_KEYS).forEach(k => { cases[k] = (Array.isArray((data.cases || {})[k]) ? data.cases[k] : []).filter(c => c && c.title).map(c => ({ date: String(c.date || ''), title: String(c.title), note: String(c.note || '') })); });
+      refreshCounts(); if (cModal.open) renderCases();
+    } catch (_) {}
+  }
+  function setAdmin(on) {
+    admin = on;
+    if (on) sessionStorage.setItem(ADMIN_KEY, '1'); else sessionStorage.removeItem(ADMIN_KEY);
+    $('#adminBar').hidden = !on;
+    document.body.classList.toggle('is-admin', on);
+    if (cModal.open) renderCases();
+    if (on) pullLatest();
+  }
+
   function renderCases() {
     const list = cases[cKey].map((c, i) => ({ ...c, i })).sort((a, b) => b.date.localeCompare(a.date));
     $('#cTitle').innerHTML = `${CASE_KEYS[cKey]} <span class="c-count">${list.length}건</span>`;
     $('#cList').innerHTML = list.length
-      ? list.map(c => `<li><span class="c-date mono">${escH(c.date)}</span><div class="c-body"><b>${escH(c.title)}</b>${c.note ? `<small>${escH(c.note)}</small>` : ''}</div></li>`).join('')
-      : `<li class="c-empty">실적을 정리하고 있습니다. 자세한 내용은 전화로 문의해 주세요.</li>`;
+      ? list.map(c => `<li><span class="c-date mono">${escH(c.date)}</span><div class="c-body"><b>${escH(c.title)}</b>${c.note ? `<small>${escH(c.note)}</small>` : ''}</div>${admin ? `<button type="button" class="c-del" data-del="${c.i}" aria-label="삭제"><svg><use href="#i-close"/></svg></button>` : ''}</li>`).join('')
+      : `<li class="c-empty">${admin ? '아래에서 첫 실적을 추가해 주세요.' : '실적을 정리하고 있습니다. 자세한 내용은 전화로 문의해 주세요.'}</li>`;
+    $('#cAdmin').hidden = !admin;
+    const connected = !!getConn();
+    $('#cConn').hidden = connected; $('#cAdd').hidden = !connected;
   }
   $('#stats').addEventListener('click', e => {
     const b = e.target.closest('[data-cases]'); if (!b) return;
     cKey = b.dataset.cases; renderCases();
     if (typeof cModal.showModal === 'function') cModal.showModal(); else cModal.setAttribute('open', '');
   });
-  cModal.addEventListener('click', e => {
-    if (e.target === cModal || e.target.closest('[data-close]')) cModal.close ? cModal.close() : cModal.removeAttribute('open');
+  let busy = false;
+  cModal.addEventListener('click', async e => {
+    if (e.target === cModal || e.target.closest('[data-close]')) { cModal.close ? cModal.close() : cModal.removeAttribute('open'); return; }
+    const d = e.target.closest('[data-del]');
+    if (!d || !admin || busy) return;
+    const c = cases[cKey][+d.dataset.del];
+    if (!confirm(`「${c.title}」 실적을 삭제할까요?`)) return;
+    busy = true; d.disabled = true;
+    try {
+      await saveCases(data => {
+        const arr = data.cases[cKey], i = arr.findIndex(x => x.date === c.date && x.title === c.title && (x.note || '') === c.note);
+        if (i >= 0) arr.splice(i, 1);
+      });
+      toast('삭제해서 홈페이지에 저장했습니다');
+    } catch (err) { toast(ghErr(err)); }
+    busy = false; renderCases(); refreshCounts();
   });
+  $('#cConn').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, err = $('#cConnErr'), conn = { ...REPO, token: f.token.value.trim() };
+    err.textContent = '확인 중…';
+    try {
+      await gh(conn, 'GET');
+      localStorage.setItem(CONN_KEY, JSON.stringify({ owner: conn.owner, repo: conn.repo, branch: conn.branch, token: conn.token }));
+      err.textContent = ''; f.reset(); toast('연결했습니다'); await pullLatest(); renderCases();
+    } catch (x) { err.textContent = ghErr(x); }
+  });
+  $('#cAdd').addEventListener('submit', async e => {
+    e.preventDefault(); if (busy) return;
+    const f = e.target, item = { date: f.date.value.replace('-', '.'), title: f.title.value.trim(), note: f.note.value.trim() };
+    if (!item.date || !item.title) return;
+    const btn = $('#cAddBtn'); busy = true; btn.disabled = true; btn.textContent = '저장 중…';
+    try {
+      await saveCases(data => { data.cases[cKey].push(item); });
+      f.title.value = ''; f.note.value = '';
+      toast(`${CASE_KEYS[cKey]} ${cases[cKey].length}건 · 홈페이지에 저장했습니다`);
+    } catch (err) { toast(ghErr(err)); }
+    busy = false; btn.disabled = false; btn.textContent = '추가하기';
+    renderCases(); refreshCounts();
+  });
+
+  const login = $('#adminLogin'), loginForm = $('#adminLoginForm');
+  $('#adminOpen').addEventListener('click', () => {
+    if (admin) { toast('이미 관리자 모드입니다'); return; }
+    loginForm.reset(); $('#alErr').textContent = '';
+    if (typeof login.showModal === 'function') login.showModal(); else login.setAttribute('open', '');
+    setTimeout(() => loginForm.pw.focus(), 50);
+  });
+  login.addEventListener('click', e => { if (e.target === login || e.target.closest('[data-close]')) login.close ? login.close() : login.removeAttribute('open'); });
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (loginForm.pw.value === ADMIN_PASSWORD) {
+      login.close ? login.close() : login.removeAttribute('open');
+      setAdmin(true); toast('관리자 모드입니다. 실적 칸을 눌러 추가·삭제하세요');
+      $('#stats').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    } else {
+      $('#alErr').textContent = '비밀번호가 맞지 않습니다.'; loginForm.pw.select();
+    }
+  });
+  $('#adminExit').addEventListener('click', () => { setAdmin(false); toast('관리자 모드를 나왔습니다'); });
+  setAdmin(admin);
 
   /* ---------------- 의뢰서 다운로드 ---------------- */
   $$('[data-download]').forEach(a => {

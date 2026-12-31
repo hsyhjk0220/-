@@ -613,7 +613,7 @@
       </nav>
     </div>
     <div class="foot-bottom">
-      <p>© 2026 국보감정평가법인. All rights reserved.</p>
+      <p>© 2026 국보감정평가법인. All rights reserved. <button type="button" class="foot-admin" id="adminOpen">관리자 모드</button></p>
       <p>사이트의 수수료 계산과 상담 내용은 참고용이며 정식 감정평가 결과가 아닙니다.</p>
     </div>
   </div>
@@ -626,12 +626,45 @@
 </div>
 
 <!-- 업무 상세 팝업 -->
+<dialog class="modal modal-sm" id="adminLogin" aria-labelledby="alTitle">
+  <form class="modal-inner" id="adminLoginForm" method="dialog">
+    <button class="modal-x" type="button" data-close aria-label="닫기"><svg><use href="#i-close"/></svg></button>
+    <p class="m-cat">국보감정평가법인</p>
+    <h3 id="alTitle">관리자 모드</h3>
+    <label class="al-field"><span>비밀번호</span><input type="password" name="pw" inputmode="numeric" autocomplete="off" required></label>
+    <p class="case-err" id="alErr" role="alert"></p>
+    <button type="submit" class="btn btn-navy btn-block">들어가기</button>
+  </form>
+</dialog>
+
+<div class="admin-bar" id="adminBar" hidden>
+  <span>관리자 모드 · 실적 칸을 눌러 추가·삭제</span>
+  <button type="button" id="adminExit">나가기</button>
+</div>
+
 <dialog class="modal" id="caseModal" aria-labelledby="cTitle">
   <div class="modal-inner">
     <button class="modal-x" type="button" data-close aria-label="닫기"><svg><use href="#i-close"/></svg></button>
     <p class="m-cat">법인소개 · 주요 실적</p>
     <h3 id="cTitle"></h3>
     <ul class="case-list" id="cList"></ul>
+    <div class="case-admin" id="cAdmin" hidden>
+      <form class="case-box" id="cConn" hidden>
+        <p class="case-box-t">처음 한 번: 저장소 연결 <small>관리자 모드</small></p>
+        <p class="case-help">추가한 실적이 홈페이지에 실제로 저장되려면 GitHub 접근 토큰이 필요합니다. 한 번 연결하면 이 기기에서는 다시 넣지 않아도 됩니다. 토큰 만드는 방법은 <a href="admin.html" target="_blank" rel="noopener">관리자 페이지</a> 1번 안내를 참고하세요.</p>
+        <label><span>GitHub 접근 토큰</span><input type="password" name="token" placeholder="github_pat_…" autocomplete="off" required></label>
+        <button type="submit" class="btn btn-navy">연결하기</button>
+        <p class="case-err" id="cConnErr" role="alert"></p>
+      </form>
+      <form class="case-box" id="cAdd">
+        <p class="case-box-t">실적 추가 <small>관리자 모드</small></p>
+        <label><span>시기</span><input type="month" name="date" required></label>
+        <label><span>제목</span><input type="text" name="title" maxlength="80" placeholder="예: 고양시 ○○지구 공익사업 토지보상 평가" required></label>
+        <label><span>설명 (선택)</span><input type="text" name="note" maxlength="120" placeholder="예: 토지 32필지 · 지장물"></label>
+        <button type="submit" class="btn btn-navy" id="cAddBtn">추가하기</button>
+        <p class="case-help">추가·삭제하면 바로 홈페이지에 저장되고, 방문자 화면에는 보통 1~2분 뒤 반영됩니다.</p>
+      </form>
+    </div>
     <p class="m-note">실적은 공개 가능한 건만 적고, 의뢰인 이름은 동의받은 곳만 표시합니다.</p>
   </div>
 </dialog>
