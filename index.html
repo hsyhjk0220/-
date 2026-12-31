@@ -165,7 +165,7 @@
 <!-- ============ 법인소개 ============ -->
 <section class="section bg-soft" id="about">
   <div class="container">
-    <div class="about-top">
+    <div class="about-top no-people">
       <div class="about-copy">
         <p class="eyebrow">법인소개</p>
         <h2 class="sec-title">한 건의 평가에도<br>설명할 수 있는 근거를</h2>
@@ -184,36 +184,6 @@
       </figure>
     </div>
 
-    <h3 class="sub-title">담당 감정평가사</h3>
-    <div class="people-grid">
-      <article class="person">
-        <div class="portrait p1" role="img" aria-label="감정평가사 사진 자리"><svg viewBox="0 0 80 100" aria-hidden="true"><circle cx="40" cy="38" r="17"/><path d="M8 100c2-22 16-34 32-34s30 12 32 34Z"/></svg><span>사진 자리 · 세로 4:5</span></div>
-        <div class="person-body">
-          <p class="person-role">대표 감정평가사</p>
-          <h4><span class="fill">[이름]</span></h4>
-          <p class="person-field">보상 · 재개발·재건축</p>
-          <ul><li><span class="fill">[주요 경력 1]</span></li><li><span class="fill">[주요 경력 2]</span></li></ul>
-        </div>
-      </article>
-      <article class="person">
-        <div class="portrait p2" role="img" aria-label="감정평가사 사진 자리"><svg viewBox="0 0 80 100" aria-hidden="true"><circle cx="40" cy="38" r="17"/><path d="M8 100c2-22 16-34 32-34s30 12 32 34Z"/></svg><span>사진 자리 · 세로 4:5</span></div>
-        <div class="person-body">
-          <p class="person-role">감정평가사</p>
-          <h4><span class="fill">[이름]</span></h4>
-          <p class="person-field">담보 · 기업가치 · 자산재평가</p>
-          <ul><li><span class="fill">[주요 경력 1]</span></li><li><span class="fill">[주요 경력 2]</span></li></ul>
-        </div>
-      </article>
-      <article class="person">
-        <div class="portrait p3" role="img" aria-label="감정평가사 사진 자리"><svg viewBox="0 0 80 100" aria-hidden="true"><circle cx="40" cy="38" r="17"/><path d="M8 100c2-22 16-34 32-34s30 12 32 34Z"/></svg><span>사진 자리 · 세로 4:5</span></div>
-        <div class="person-body">
-          <p class="person-role">감정평가사</p>
-          <h4><span class="fill">[이름]</span></h4>
-          <p class="person-field">소송 · 상속·증여 · 시가 참고</p>
-          <ul><li><span class="fill">[주요 경력 1]</span></li><li><span class="fill">[주요 경력 2]</span></li></ul>
-        </div>
-      </article>
-    </div>
   </div>
 </section>
 
@@ -367,7 +337,7 @@
           <ol id="stepList">
             <li class="is-active"><span>01</span>평가 목적·상담 방식</li>
             <li><span>02</span>희망 날짜·시간</li>
-            <li><span>03</span>신청인 정보</li>
+            <li><span>03</span>의뢰인·물건 정보</li>
           </ol>
         </div>
         <div class="card b-summary">
@@ -422,26 +392,74 @@
           </div>
           <p class="hint"><svg><use href="#i-clock"/></svg> 상담은 약 30분이며, 일정이 겹치면 담당자가 다른 시간을 제안드립니다.</p>
           <p class="err" id="err2" hidden>날짜와 시간을 골라 주세요.</p>
-          <div class="b-nav"><button type="button" class="btn btn-line" data-prev>이전</button><button type="button" class="btn btn-navy" data-next>다음: 신청인 정보 <svg><use href="#i-arrow"/></svg></button></div>
+          <div class="b-nav"><button type="button" class="btn btn-line" data-prev>이전</button><button type="button" class="btn btn-navy" data-next>다음: 의뢰인·물건 정보 <svg><use href="#i-arrow"/></svg></button></div>
         </fieldset>
 
         <!-- 3단계 -->
         <fieldset class="b-step" data-step="3">
-          <legend class="visually-hidden">3단계: 신청인 정보</legend>
-          <div class="form-grid">
-            <label>이름·회사명 <em>*</em><input name="name" required autocomplete="name" placeholder="홍길동 / ○○은행 여신팀"></label>
-            <label>연락처 <em>*</em><input name="phone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
-            <label>이메일<input name="email" type="email" autocomplete="email" placeholder="name@example.com"></label>
-            <label>평가가 필요한 날짜<input name="needBy" type="date"></label>
-            <label class="full">물건 소재지 <em>*</em><input name="address" required placeholder="예: 서울특별시 은평구 ○○동 000-0"></label>
-            <label class="full">요청사항<textarea name="memo" rows="3" placeholder="물건 종류, 면적, 궁금한 점을 적어 주시면 상담이 빨라집니다."></textarea></label>
+          <legend class="visually-hidden">3단계: 의뢰인·물건 정보</legend>
+
+          <div class="f-group">
+            <h4 class="f-title">의뢰인</h4>
+            <div class="form-grid">
+              <label><span>성명 <em>*</em></span><input name="name" required autocomplete="name" placeholder="성명을 입력해 주세요"></label>
+              <label><span>연락처 <em>*</em></span><input name="phone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+              <label><span>기관 또는 상호 <em>*</em></span><input name="org" required autocomplete="organization" placeholder="개인은 ‘개인’으로 적어 주세요"></label>
+              <label><span>이메일</span><input name="email" type="email" autocomplete="email" placeholder="name@example.com"></label>
+              <label class="full"><span>주소 <em>*</em></span><input name="clientAddr" required autocomplete="street-address" placeholder="의뢰인 주소를 입력해 주세요"></label>
+            </div>
           </div>
-          <label class="agree">
-            <input type="checkbox" name="agree" required>
-            <span>[필수] 개인정보 수집·이용에 동의합니다. <button type="button" class="link" id="privacyToggle">내용 보기</button></span>
-          </label>
-          <div class="privacy" id="privacyText" hidden>
-            수집 항목: 이름(회사명), 연락처, 이메일, 물건 소재지, 요청사항 · 이용 목적: 상담 일정 안내와 평가 상담 · 보유 기간: 상담 종료 후 1년(관계 법령에 따라 보존이 필요한 경우 그 기간). 동의하지 않으실 수 있으며, 이 경우 상담 신청이 제한됩니다.
+
+          <div class="f-group">
+            <h4 class="f-title">의뢰 물건</h4>
+            <div class="form-grid">
+              <label><span>물건 종류 <em>*</em></span>
+                <select name="kind" required>
+                  <option value="">물건 종류를 선택해 주세요</option>
+                  <option>토지</option><option>아파트·연립·다세대</option><option>단독·다가구주택</option>
+                  <option>상가·오피스텔</option><option>업무용 건물(빌딩)</option><option>공장·창고</option>
+                  <option>기계·기구</option><option>기업·무형자산</option><option>기타</option>
+                </select>
+              </label>
+              <label><span>감정평가서 제출처 <em>*</em></span><input name="submitTo" required placeholder="예: ○○은행, ○○지방법원, 세무서"></label>
+              <label class="full"><span>소재지 주소 <em>*</em></span><input name="address" required placeholder="예: 서울특별시 은평구 ○○동 000-0"></label>
+              <label><span>소유자(관리자) 성명</span><input name="ownerName" placeholder="의뢰인과 다르면 적어 주세요"></label>
+              <label><span>평가가 필요한 날짜</span><input name="needBy" type="date"></label>
+              <label class="full"><span>소유자(관리자) 주소</span><input name="ownerAddr" placeholder="소유자(관리자) 주소를 입력해 주세요"></label>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <div class="f-title-row">
+              <h4 class="f-title">현장조사 시 연락처</h4>
+              <label class="same"><input type="checkbox" id="sameAsClient"> 의뢰인과 같음</label>
+            </div>
+            <div class="form-grid">
+              <label><span>성명 <em>*</em></span><input name="siteName" required placeholder="현장에서 안내해 주실 분"></label>
+              <label><span>전화번호 <em>*</em></span><input name="sitePhone" required type="tel" inputmode="tel" placeholder="010-0000-0000"></label>
+              <label><span>의뢰인과의 관계 <em>*</em></span><input name="siteRel" required placeholder="예: 본인, 임차인, 관리인"></label>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <h4 class="f-title">기타 참고사항</h4>
+            <div class="form-grid">
+              <label class="full"><span class="visually-hidden">기타 참고사항</span><textarea name="memo" rows="4" placeholder="면적, 이용 상황, 현장 방문 시 유의할 점 등을 적어 주시면 상담이 빨라집니다."></textarea></label>
+            </div>
+          </div>
+
+          <div class="f-group">
+            <h4 class="f-title">개인정보 수집·이용 동의</h4>
+            <div class="privacy" tabindex="0" aria-label="개인정보 수집·이용 안내">
+              <p><b>수집·이용 목적</b> 감정평가 상담과 업무 수행, 감정평가 제공에 따른 수수료 정산</p>
+              <p><b>수집 항목</b> 필수: 의뢰인의 성명·연락처·주소·기관(상호), 의뢰 물건 소재지, 현장조사 연락처(성명·전화번호·관계) / 선택: 이메일, 소유자(관리자) 성명·주소, 기타 참고사항</p>
+              <p><b>보유 기간</b> 상담 종료 후 1년. 감정평가를 의뢰하신 경우 관계 법령에서 정한 기간 동안 보관합니다.</p>
+              <p>만 14세 미만은 법정대리인의 동의가 필요합니다. 동의하지 않으실 수 있으며, 이 경우 상담 신청이 제한됩니다.</p>
+            </div>
+            <label class="agree">
+              <input type="checkbox" name="agree" required>
+              <span>[필수] 개인정보 수집 및 이용에 동의합니다.</span>
+            </label>
           </div>
           <p class="err" id="err3" hidden>* 표시 항목과 개인정보 동의를 확인해 주세요.</p>
           <p class="disclaimer">상담 내용은 정식 감정평가 결과가 아닙니다.</p>

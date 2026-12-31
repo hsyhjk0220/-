@@ -573,3 +573,19 @@ a.loc-row:hover b { color: var(--point); }
   .b-summary { order: 3; }
   .b-summary dl { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- 상담 신청 3단계: 묶음 ---------- */
+.f-group + .f-group { margin-top: 28px; padding-top: 24px; border-top: 1px dashed var(--line); }
+.f-title { margin: 0 0 14px; font-size: 15px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.f-title::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--rose); }
+.f-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.f-title-row .f-title { margin: 0; }
+.same { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; min-height: 36px; }
+.same input { width: 18px; height: 18px; accent-color: var(--navy); margin: 0; }
+.form-grid input[readonly] { background: var(--soft); color: var(--muted); }
+.f-group .privacy { margin-top: 0; max-height: 132px; overflow-y: auto; border: 1px solid var(--line); background: #fff; }
+.f-group .privacy p { margin: 0 0 8px; }
+.f-group .privacy p:last-child { margin-bottom: 0; }
+.f-group .privacy b { display: block; color: var(--ink-2); font-size: 12.5px; }
+.f-group .agree { margin-top: 12px; }
+.about-top.no-people { margin-bottom: 0; }

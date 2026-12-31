@@ -450,11 +450,14 @@
     if (n === 2) { const ok = state.date && state.time; $('#err2').hidden = ok; return ok; }
     if (n === 3) {
       let ok = true;
-      ['name', 'phone', 'address'].forEach(f => {
-        const bad = !form[f].value.trim() || (f === 'phone' && form[f].value.replace(/\D/g, '').length < 9);
+      let first = null;
+      ['name', 'phone', 'org', 'clientAddr', 'kind', 'submitTo', 'address', 'siteName', 'sitePhone', 'siteRel'].forEach(f => {
+        const v = form[f].value.trim();
+        const bad = !v || ((f === 'phone' || f === 'sitePhone') && v.replace(/\D/g, '').length < 9);
         form[f].classList.toggle('invalid', bad);
-        if (bad) ok = false;
+        if (bad) { ok = false; first = first || form[f]; }
       });
+      if (first) first.focus({ preventScroll: false });
       if (form.email.value && !form.email.checkValidity()) { form.email.classList.add('invalid'); ok = false; } else form.email.classList.remove('invalid');
       if (!form.agree.checked) ok = false;
       $('#err3').hidden = ok; return ok;
@@ -465,8 +468,23 @@
     if (e.target.closest('[data-next]')) { if (validate(step)) goStep(step + 1); }
     if (e.target.closest('[data-prev]')) goStep(step - 1);
   });
+  form.addEventListener('change', () => {
+    if (!$('#err3').hidden && form.agree.checked && !$('.b-step[data-step="3"] .invalid')) $('#err3').hidden = true;
+  });
   form.addEventListener('input', e => { if (e.target.classList.contains('invalid') && e.target.value.trim()) e.target.classList.remove('invalid'); });
-  $('#privacyToggle').addEventListener('click', () => { const p = $('#privacyText'); p.hidden = !p.hidden; });
+  // 현장조사 연락처: 의뢰인과 같음
+  const same = $('#sameAsClient');
+  function syncSite() {
+    if (!same.checked) return;
+    form.siteName.value = form.name.value; form.sitePhone.value = form.phone.value; form.siteRel.value = '본인';
+    ['siteName', 'sitePhone', 'siteRel'].forEach(f => form[f].classList.remove('invalid'));
+  }
+  same.addEventListener('change', () => {
+    ['siteName', 'sitePhone', 'siteRel'].forEach(f => { form[f].readOnly = same.checked; if (!same.checked) form[f].value = ''; });
+    syncSite();
+  });
+  form.name.addEventListener('input', syncSite);
+  form.phone.addEventListener('input', syncSite);
 
   const STORE = 'kukbo-bookings';
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (_) { return []; } };
@@ -479,24 +497,32 @@
     const no = `KB-${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
     const rec = {
       no, purpose: state.purpose, method: state.method, when: `${state.dateLabel} ${state.time}`,
-      name: form.name.value.trim(), phone: form.phone.value.trim(), email: form.email.value.trim(),
-      address: form.address.value.trim(), needBy: form.needBy.value, memo: form.memo.value.trim(),
+      name: form.name.value.trim(), phone: form.phone.value.trim(), org: form.org.value.trim(), email: form.email.value.trim(),
+      clientAddr: form.clientAddr.value.trim(), kind: form.kind.value, submitTo: form.submitTo.value.trim(),
+      address: form.address.value.trim(), ownerName: form.ownerName.value.trim(), ownerAddr: form.ownerAddr.value.trim(),
+      site: `${form.siteName.value.trim()} · ${form.sitePhone.value.trim()} (${form.siteRel.value.trim()})`,
+      needBy: form.needBy.value, memo: form.memo.value.trim(),
       fee: state.fee ? `${won(state.fee.low)}~${won(state.fee.high)}원 (평가액 ${kor(state.fee.amount)}, ${state.fee.purposeName})` : '',
       createdAt: now.toISOString(),
     };
     const list = load(); list.unshift(rec); save(list); updateCount();
-    const rows = [['평가 목적', rec.purpose], ['상담 방식', rec.method], ['희망 일시', rec.when], ['신청인', rec.name], ['연락처', rec.phone],
-      ['물건 소재지', rec.address], rec.needBy && ['평가 필요일', rec.needBy], rec.fee && ['예상 수수료', rec.fee], rec.memo && ['요청사항', rec.memo]].filter(Boolean);
+    const rows = [['평가 목적', rec.purpose], ['상담 방식', rec.method], ['희망 일시', rec.when],
+      ['의뢰인', `${rec.name} (${rec.org})`], ['연락처', rec.phone], rec.email && ['이메일', rec.email], ['의뢰인 주소', rec.clientAddr],
+      ['물건 종류', rec.kind], ['소재지', rec.address], ['평가서 제출처', rec.submitTo],
+      rec.ownerName && ['소유자(관리자)', rec.ownerName + (rec.ownerAddr ? ` · ${rec.ownerAddr}` : '')],
+      !rec.ownerName && rec.ownerAddr && ['소유자(관리자) 주소', rec.ownerAddr],
+      ['현장조사 연락처', rec.site], rec.needBy && ['평가 필요일', rec.needBy], rec.fee && ['예상 수수료', rec.fee], rec.memo && ['기타 참고사항', rec.memo]].filter(Boolean);
     $('#doneNo').textContent = no;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('#doneTable').innerHTML = rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('');
-    const body = `[상담 신청] ${no}\n\n` + rows.map(([a, b]) => `${a}: ${b}`).join('\n') + (rec.email ? `\n이메일: ${rec.email}` : '');
+    const body = `[상담 신청] ${no}\n\n` + rows.map(([a, b]) => `${a}: ${b}`).join('\n');
     $('#doneMail').href = `mailto:hjh8887@daum.net?subject=${encodeURIComponent('[상담 신청] ' + no + ' ' + rec.name)}&body=${encodeURIComponent(body)}`;
     goStep(4);
   });
 
   function resetBooking() {
     form.reset();
+    ['siteName', 'sitePhone', 'siteRel'].forEach(f => (form[f].readOnly = false));
     Object.assign(state, { purpose: '', method: '', date: '', dateLabel: '', time: '', fee: null });
     $$('.is-active', form).forEach(b => { if (b.matches('button')) b.classList.remove('is-active'); });
     $$('.invalid', form).forEach(x => x.classList.remove('invalid'));
