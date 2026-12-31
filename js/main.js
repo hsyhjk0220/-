@@ -370,6 +370,19 @@
   const d0 = new Date();
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // 공휴일(대체공휴일 포함). 해가 바뀌면 이 목록에 다음 해 날짜를 더해 주세요.
+  const HOLIDAYS = {
+    '2027-01-01': '신정', '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴', '2027-02-09': '대체공휴일',
+    '2027-03-01': '삼일절', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날', '2027-06-06': '현충일',
+    '2027-08-15': '광복절', '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+    '2027-10-03': '개천절', '2027-10-04': '대체공휴일', '2027-10-09': '한글날', '2027-10-11': '대체공휴일',
+    '2027-12-25': '성탄절', '2027-12-27': '대체공휴일',
+    '2028-01-01': '신정', '2028-01-25': '설날 연휴', '2028-01-26': '설날', '2028-01-27': '설날 연휴',
+    '2028-03-01': '삼일절', '2028-04-12': '국회의원 선거일', '2028-05-02': '부처님오신날', '2028-05-05': '어린이날',
+    '2028-06-06': '현충일', '2028-08-15': '광복절', '2028-10-02': '추석 연휴', '2028-10-03': '추석·개천절',
+    '2028-10-04': '추석 연휴', '2028-10-05': '대체공휴일', '2028-10-09': '한글날', '2028-12-25': '성탄절',
+  };
+  const isClosed = d => d.getDay() === 0 || d.getDay() === 6 || !!HOLIDAYS[ymd(d)];
   const firstBookable = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1);
   const calMin = new Date(firstBookable.getFullYear(), firstBookable.getMonth(), 1);
   const calMax = new Date(calMin.getFullYear(), calMin.getMonth() + 3, 1);
@@ -386,8 +399,11 @@
       const d = new Date(y, m, day);
       const key = ymd(d);
       const wd = d.getDay();
-      const cls = [wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', key === state.date ? 'is-active' : '', key === ymd(d0) ? 'today' : ''].join(' ').trim();
-      html += `<button type="button" class="${cls}" data-d="${key}" data-label="${m + 1}월 ${day}일 (${WD[wd]})" aria-label="${m + 1}월 ${day}일 ${WD[wd]}요일"${d < firstBookable ? ' disabled' : ''}>${day}</button>`;
+      const hol = HOLIDAYS[key];
+      const cls = [wd === 0 || hol ? 'sun' : wd === 6 ? 'sat' : '', key === state.date ? 'is-active' : '', key === ymd(d0) ? 'today' : ''].join(' ').trim();
+      const off = d < firstBookable || isClosed(d);
+      const why = hol ? ` (${hol}, 휴무)` : (wd === 0 || wd === 6) ? ' (주말 휴무)' : '';
+      html += `<button type="button" class="${cls}" data-d="${key}" data-label="${m + 1}월 ${day}일 (${WD[wd]})" aria-label="${m + 1}월 ${day}일 ${WD[wd]}요일${why}"${hol ? ` title="${hol}"` : ''}${off ? ' disabled' : ''}>${day}${hol ? '<i class="hol-dot"></i>' : ''}</button>`;
     }
     $('#dateRow').innerHTML = html;
   }
