@@ -170,14 +170,15 @@
       <div class="about-copy">
         <p class="eyebrow">법인소개</p>
         <h2 class="sec-title">한 건의 평가에도<br>설명할 수 있는 근거를</h2>
-        <p class="sec-desc">국보감정평가법인은 <span class="fill">[설립연도]</span>에 문을 열어, 현재 <span class="fill">[소속 감정평가사 수]</span>명의 감정평가사가 금융·보상·정비·소송 분야를 나누어 맡고 있습니다.</p>
-        <p class="sec-desc">평가서는 결론보다 근거가 먼저 읽히도록 씁니다. 비교 사례, 적용 기준, 조정 사유를 의뢰인이 이해할 수 있는 말로 함께 설명합니다.</p>
-        <dl class="stats">
-          <div><dt>보상·정비 평가</dt><dd><span class="fill">[00]</span><small>건</small></dd></div>
-          <div><dt>금융·기업 평가</dt><dd><span class="fill">[00]</span><small>건</small></dd></div>
-          <div><dt>소송·세무 평가</dt><dd><span class="fill">[00]</span><small>건</small></dd></div>
+        <p class="sec-desc">국보감정평가법인은 2015년에 문을 열어, 금융·보상·정비·소송 등 분야별 전담 체계를 갖추고 전문적인 감정평가 업무를 수행하고 있습니다.</p>
+        <p class="sec-desc">평가서는 결론보다 근거가 먼저 읽히도록 씁니다. 비교 사례, 적용 기준, 조정 사유를 의뢰인이 이해할 수 있는 언어로 명확하게 설명합니다.</p>
+        <!-- 건수는 js/main.js 맨 위 STATS 에서 바꿉니다 -->
+        <dl class="stats" id="stats">
+          <div><dt>보상·정비 평가</dt><dd><b data-stat="renewal">집계 중</b><small>건</small></dd></div>
+          <div><dt>금융·기업 평가</dt><dd><b data-stat="finance">집계 중</b><small>건</small></dd></div>
+          <div><dt>소송·세무 평가</dt><dd><b data-stat="legal">집계 중</b><small>건</small></dd></div>
         </dl>
-        <p class="note">실적은 공개 가능한 건수만 적고, 의뢰인 이름은 동의받은 곳만 표시합니다.</p>
+        <p class="note"><span id="statsAsOf"></span>실적은 공개 가능한 건수만 적고, 의뢰인 이름은 동의받은 곳만 표시합니다.</p>
       </div>
       <figure class="about-visual">
         <img src="assets/img/about-parcels.jpg" srcset="assets/img/about-parcels-sm.jpg 600w, assets/img/about-parcels.jpg 1200w" sizes="(max-width: 1023px) 100vw, 480px" alt="필지가 나뉜 지적도 위에 평가 대상 필지 하나가 붉게 표시된 그림" loading="lazy">

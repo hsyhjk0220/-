@@ -8,6 +8,16 @@ const DOWNLOAD_FILES = {
   desk: '',      // 탁상감정의뢰서
 };
 
+/* ===== 법인소개 실적 건수 =====
+   숫자만 바꾸면 홈페이지에 바로 반영됩니다. (따옴표 없이 숫자만, 예: renewal: 128)
+   null 로 두면 "집계 중"으로 보입니다. asOf 는 기준일 문구입니다(비우면 안 보임). */
+const STATS = {
+  renewal: null, // 보상·정비 평가
+  finance: null, // 금융·기업 평가
+  legal: null,   // 소송·세무 평가
+  asOf: '',      // 예: '2026년 12월 기준'
+};
+
 (() => {
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
@@ -585,6 +595,27 @@ const DOWNLOAD_FILES = {
   }
   $$('#booking .seg button').forEach(b => b.addEventListener('click', () => setBookingTab(b.dataset.btab)));
   updateCount();
+
+  /* ---------------- 법인소개 실적 ---------------- */
+  $$('[data-stat]').forEach(el => {
+    const v = STATS[el.dataset.stat];
+    const dd = el.parentElement;
+    if (typeof v !== 'number' || !isFinite(v)) { dd.classList.add('is-pending'); return; }
+    el.textContent = '0';
+    const run = () => {
+      if (reduceMotion) { el.textContent = v.toLocaleString('ko-KR'); return; }
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / 1200);
+        el.textContent = Math.round(v * (1 - Math.pow(1 - p, 3))).toLocaleString('ko-KR');
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); run(); } }, { threshold: 0.4 });
+    ob.observe(dd);
+  });
+  if (STATS.asOf) $('#statsAsOf').textContent = STATS.asOf + ' · ';
 
   /* ---------------- 의뢰서 다운로드 ---------------- */
   $$('[data-download]').forEach(a => {

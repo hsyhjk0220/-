@@ -13,8 +13,8 @@ const pick = arr => arr[Math.floor(R() * arr.length)];
 // ---------- 장면 설정 ----------
 const CFG = {
   finance: { skyTop: '#5f8fd0', skyHor: '#dfe8f0', fog: '#cfdbe6', fogNear: 900, fogFar: 5200, sun: '#fff4e2', sunI: 3.6, sunPos: [-900, 1200, 500], hemiSky: '#bcd4f0', hemiGround: '#5a5f55', hemiI: 0.95, cam: [430, 330, 620], look: [20, 90, -560], fov: 46, night: 0 },
-  dusk:    { skyTop: '#2c3c6c', skyHor: '#dca596', fog: '#8f86a3', fogNear: 700, fogFar: 4200, sun: '#ffb27a', sunI: 2.4, sunPos: [1400, 260, -900], hemiSky: '#6f7cb0', hemiGround: '#3a2f35', hemiI: 0.7, cam: [-420, 260, 640], look: [60, 90, -520], fov: 46, night: 1 },
-  renewal: { skyTop: '#7aa3d6', skyHor: '#f3e4d8', fog: '#e4dcd6', fogNear: 700, fogFar: 4600, sun: '#fff0dc', sunI: 3.0, sunPos: [1100, 800, 700], hemiSky: '#c6d6ee', hemiGround: '#5e5a4e', hemiI: 1.15, cam: [-420, 230, 420], look: [60, 30, -420], fov: 48, night: 0 },
+  dusk:    { skyTop: '#6a98d4', skyHor: '#e2e9ee', fog: '#d3dce4', fogNear: 800, fogFar: 4800, sun: '#fff3e0', sunI: 3.4, sunPos: [900, 1100, 300], hemiSky: '#bfd5ee', hemiGround: '#58604f', hemiI: 1.0, cam: [-60, 300, 560], look: [40, 40, -600], fov: 50, night: 0 },
+  renewal: { skyTop: '#6c9bd6', skyHor: '#e4ebf0', fog: '#d8e0e6', fogNear: 700, fogFar: 4600, sun: '#fff0dc', sunI: 3.0, sunPos: [1100, 800, 700], hemiSky: '#c6d6ee', hemiGround: '#5e5a4e', hemiI: 1.15, cam: [-420, 230, 420], look: [60, 30, -420], fov: 48, night: 0 },
   avenue:  { skyTop: '#6d95c8', skyHor: '#e6ebf0', fog: '#d9dfe6', fogNear: 500, fogFar: 3600, sun: '#fff2e0', sunI: 2.9, sunPos: [-700, 900, -300], hemiSky: '#c3d3ea', hemiGround: '#55544e', hemiI: 1.25, cam: [30, 95, 620], look: [10, 40, -300], fov: 50, night: 0 },
 }[SCENE];
 
@@ -311,7 +311,62 @@ function park(b) {
 }
 
 // ---------- 장면별 ----------
-if (SCENE === 'finance' || SCENE === 'dusk') {
+if (SCENE === 'dusk') {
+  // 중앙공원 + 수로를 따라 고층 빌딩, 멀리 아파트 (낮)
+  mountains(-4300, 380, '#4d6075', 600, 0.5);
+  mountains(-3400, 240, '#3c5338', 100, 0.3);
+  const PW = 230; // 공원 폭 (x: -115 ~ 115)
+  plate(0, -1300, PW, 4200, grassMat, 0.4);
+  // 굽이치는 수로
+  for (let z = 600; z > -3400; z -= 20) {
+    const x = Math.sin(z / 260) * 35;
+    const w = plate(x, z, 34, 22, waterMat, 0.2); w.position.y = 0.5;
+    const pth = plate(x + 30, z, 5, 22, walkMat, 0.6); const pth2 = plate(x - 30, z, 5, 22, walkMat, 0.6);
+  }
+  for (let i = 0; i < 2600; i++) {
+    const z = rr(-3400, 600), x = rr(-PW / 2 + 4, PW / 2 - 4);
+    if (Math.abs(x - Math.sin(z / 260) * 35) < 34) continue;
+    addTree(x, z, rr(0.9, 1.7));
+  }
+  for (const bz of [-200, -900, -1700]) { const br = plate(Math.sin(bz / 260) * 35, bz, 60, 12, new THREE.MeshStandardMaterial({ color: '#a39f96' }), 1.2); br.position.y = 1.8; }
+  // 넓은 도로
+  for (const sx of [-1, 1]) { for (let z = -3400; z < 600; z += rr(14, 40)) cars.push([sx * (PW / 2 + 16) + rr(-8, 8), z, Math.PI / 2]); }
+  grid({
+    x0: -2400, x1: 2400, z0: -3200, z1: 650, block: [120, 170], road: 20, onBlock(b) {
+      const E = PW / 2 + 34;
+      if (b.x1 > -E && b.x0 < E) {
+        // 공원과 겹치는 블록은 바깥쪽만 남김
+        if (b.cx < 0) { b.x1 = -E; } else { b.x0 = E; }
+        b.w = b.x1 - b.x0; b.cx = (b.x0 + b.x1) / 2;
+        if (b.w < 40) return;
+      }
+      plate(b.cx, b.cz, b.w, b.d, walkMat, 0.3);
+      streetTrees(b, 12);
+      const ax = Math.abs(b.cx);
+      if (ax < 420) {
+        lots(b, b.w > 150 ? 2 : 1, (x, z, lw, ld) => {
+          const h = rr(110, 250) * (b.cz < -1600 ? 0.8 : 1);
+          const w = Math.min(lw, rr(40, 60)), d = Math.min(ld, rr(36, 56));
+          if (R() < 0.5) tower(x, z, w, d, h, pick(['glassBlue', 'glassTeal', 'glassSilver', 'glassDark']));
+          else building(x, z, w, d, h, pick(['glassBlue', 'glassSilver', 'officeGray']));
+          addTree(x + w / 2 + 6, z, 1.2); addTree(x - w / 2 - 6, z, 1.2);
+        });
+      } else if (R() < 0.12) { park(b); }
+      else {
+        // 아파트 단지
+        plate(b.cx, b.cz, b.w - 6, b.d - 6, grassMat, 0.35);
+        const n = Math.max(2, Math.round(b.w / 45));
+        for (let i = 0; i < n; i++) {
+          const x = b.x0 + b.w * (i + 0.5) / n;
+          building(x, b.cz + rr(-10, 10), Math.min(28, b.w / n - 8), 14, rr(55, 105), pick(['apt', 'aptCream', 'apt']));
+        }
+        for (let i = 0; i < 10; i++) addTree(rr(b.x0 + 5, b.x1 - 5), rr(b.z0 + 5, b.z1 - 5), rr(0.9, 1.3));
+      }
+    },
+  });
+}
+
+if (SCENE === 'finance') {
   mountains(-4300, 380, CFG.night ? '#3b3a58' : '#4d6075', SCENE === 'dusk' ? 900 : 0, 0.5);
   mountains(-3500, 240, CFG.night ? '#2c2e45' : '#3c5338', 300, 0.3);
   const canalZ = -260;
@@ -328,7 +383,7 @@ if (SCENE === 'finance' || SCENE === 'dusk') {
       if (Math.abs(b.cz - canalZ) < 110) return; // 하천 구간
       plate(b.cx, b.cz, b.w, b.d, walkMat, 0.3);
       const dist = Math.hypot(b.cx - coreX, (b.cz - coreZ) * 1.2);
-      if (R() < 0.07 && dist > 500) { park(b); return; }
+      if (R() < 0.12 && dist > 450) { park(b); return; }
       streetTrees(b);
       if (dist < 700) {
         // 업무지구 고층
