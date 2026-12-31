@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="33 38 1282 904" width="1282" height="904">
 <defs><radialGradient id="sun-gradient" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="257.3" gradientTransform="matrix(0.7257 0.4082 -0.5887 1.0468 441.6925 460.5346)">
-<stop offset="0.0000" stop-color="#ffffff"/>
-<stop offset="0.5452" stop-color="#ffffff"/>
-<stop offset="0.6236" stop-color="#fce5e1"/>
-<stop offset="0.6863" stop-color="#f6bfb5"/>
-<stop offset="0.7491" stop-color="#f08c7a"/>
-<stop offset="0.8118" stop-color="#e95a40"/>
-<stop offset="0.8745" stop-color="#e43414"/>
-<stop offset="1.0000" stop-color="#e43414"/>
+<stop offset="0.0000" stop-color="#e43414" stop-opacity="0"/>
+<stop offset="0.5452" stop-color="#e43414" stop-opacity="0"/>
+<stop offset="0.6236" stop-color="#ff7a62" stop-opacity="0.25"/>
+<stop offset="0.6863" stop-color="#ff7a62" stop-opacity="0.55"/>
+<stop offset="0.7491" stop-color="#f7664c" stop-opacity="0.85"/>
+<stop offset="0.8118" stop-color="#f0502f"/>
+<stop offset="0.8745" stop-color="#ee4424"/>
+<stop offset="1.0000" stop-color="#ee4424"/>
 </radialGradient></defs>
 <circle id="sun" cx="449" cy="455" r="388" fill="url(#sun-gradient)"/>
 <path id="gate" fill="#ffffff" d="M593 295L1007 295L1007 352L1202 417L1046 472L1046 490L1285 573L1046 648L1046 672L1252 672L1252 912L917 912L917 842C917 795.05 864.62 757 800 757C735.38 757 683 795.05 683 842L683 912L348 912L348 672L554 672L554 648L315 573L554 490L554 472L398 417L593 352Z"/>
