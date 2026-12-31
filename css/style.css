@@ -649,3 +649,7 @@ button[type="submit"]:disabled { opacity: .7; cursor: progress; }
 .case-add-help code { font-family: var(--mono); font-size: 12px; }
 .admin-tag { position: fixed; left: 12px; top: 84px; z-index: 70; padding: 6px 12px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.15); }
 .case-add[hidden] { display: none; }
+
+/* 하단 로고: 원래 색 그대로, 밝은 바탕 위에 */
+.logo-tile { display: inline-grid; place-items: center; padding: 8px 10px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.logo-tile img { height: 34px; }
